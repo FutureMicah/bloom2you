@@ -88,26 +88,32 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen gradient-dark">
+    <div className="min-h-screen gradient-dark relative overflow-hidden">
+      {/* Animated background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
+      </div>
+
       {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur">
+      <header className="glass-panel border-b border-border/50 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-primary/20 border-2 border-primary glow-effect flex items-center justify-center">
-              <TrendingUp className="text-primary w-6 h-6" />
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full gradient-primary glow-effect flex items-center justify-center">
+              <TrendingUp className="text-white w-6 h-6" />
             </div>
-            <span className="text-2xl font-bold text-primary">Future 2.0</span>
+            <span className="text-2xl font-bold text-gradient">FUTURE 2.0</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {isAdmin && (
               <Link to="/admin">
-                <Button variant="outline" className="gap-2">
+                <Button variant="glass" size="sm" className="gap-2">
                   <SettingsIcon className="w-4 h-4" />
-                  Admin Panel
+                  Admin
                 </Button>
               </Link>
             )}
-            <Button variant="ghost" onClick={handleLogout} className="gap-2">
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2">
               <LogOut className="w-4 h-4" />
               Logout
             </Button>
@@ -116,81 +122,111 @@ const Dashboard = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">Welcome, {profile?.full_name || "User"}</h1>
-          <p className="text-muted-foreground">
-            Status: {profile?.is_premium ? (
-              <span className="text-primary font-semibold">Premium Member 👑</span>
+      <main className="container mx-auto px-4 py-12 relative z-10">
+        {/* Welcome Section */}
+        <div className="mb-12">
+          <p className="text-accent text-sm uppercase tracking-widest mb-2">Dashboard</p>
+          <h1 className="text-5xl font-bold mb-3">
+            Welcome back, <span className="text-gradient">{profile?.full_name || "User"}</span> 🔥
+          </h1>
+          <p className="text-muted-foreground flex items-center gap-2">
+            {profile?.is_premium ? (
+              <>
+                <span className="inline-flex items-center gap-2 glass-panel px-4 py-2 rounded-full">
+                  <Crown className="w-4 h-4 text-gold" />
+                  <span className="text-gold font-semibold">Elite Member</span>
+                </span>
+              </>
             ) : (
-              <span>Free Account</span>
+              <span>Standard Account</span>
             )}
           </p>
         </div>
 
         {/* Balance Card */}
-        <Card className="mb-8 bg-gradient-primary border-0 text-primary-foreground">
+        <Card className="mb-10 gradient-primary border-0 text-white glow-effect hover-lift">
           <CardHeader>
-            <CardTitle className="text-2xl">Account Balance</CardTitle>
-            <CardDescription className="text-primary-foreground/80">Your available funds</CardDescription>
+            <CardTitle className="text-3xl flex items-center gap-2">
+              <Wallet className="w-7 h-7" />
+              Account Balance
+            </CardTitle>
+            <CardDescription className="text-white/80">Your available funds</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-5xl font-bold">${Number(profile?.balance || 0).toFixed(2)}</div>
+            <div className="text-6xl font-bold tracking-tight">
+              ${Number(profile?.balance || 0).toFixed(2)}
+            </div>
           </CardContent>
         </Card>
 
-        {/* Quick Actions */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Link to="/investments">
-            <Card className="cursor-pointer hover:border-primary transition-colors bg-card border-border">
-              <CardContent className="pt-6 text-center">
-                <LayoutDashboard className="w-12 h-12 mx-auto mb-4 text-primary" />
-                <h3 className="font-semibold">Investment Plans</h3>
-                <p className="text-sm text-muted-foreground">Browse & invest</p>
+        {/* Quick Actions Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          <Link to="/investments" className="block">
+            <Card className="glass-panel hover-lift cursor-pointer group border-gradient h-full">
+              <CardContent className="pt-8 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform glow-effect">
+                  <LayoutDashboard className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xl mb-1">Investment Plans</h3>
+                  <p className="text-sm text-muted-foreground">Browse & invest</p>
+                </div>
               </CardContent>
             </Card>
           </Link>
 
-          <Link to="/deposits">
-            <Card className="cursor-pointer hover:border-primary transition-colors bg-card border-border">
-              <CardContent className="pt-6 text-center">
-                <ArrowUpCircle className="w-12 h-12 mx-auto mb-4 text-primary" />
-                <h3 className="font-semibold">Deposit</h3>
-                <p className="text-sm text-muted-foreground">Add funds</p>
+          <Link to="/deposits" className="block">
+            <Card className="glass-panel hover-lift cursor-pointer group h-full">
+              <CardContent className="pt-8 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-accent to-teal-400 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_40px_rgba(20,184,166,0.4)]">
+                  <ArrowUpCircle className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xl mb-1">Deposit</h3>
+                  <p className="text-sm text-muted-foreground">Add funds</p>
+                </div>
               </CardContent>
             </Card>
           </Link>
 
-          <Link to="/withdrawals">
-            <Card className="cursor-pointer hover:border-primary transition-colors bg-card border-border">
-              <CardContent className="pt-6 text-center">
-                <ArrowDownCircle className="w-12 h-12 mx-auto mb-4 text-primary" />
-                <h3 className="font-semibold">Withdraw</h3>
-                <p className="text-sm text-muted-foreground">Cash out</p>
+          <Link to="/withdrawals" className="block">
+            <Card className="glass-panel hover-lift cursor-pointer group h-full">
+              <CardContent className="pt-8 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_40px_rgba(168,85,247,0.4)]">
+                  <ArrowDownCircle className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xl mb-1">Withdraw</h3>
+                  <p className="text-sm text-muted-foreground">Cash out</p>
+                </div>
               </CardContent>
             </Card>
           </Link>
 
-          <Link to="/premium">
-            <Card className="cursor-pointer hover:border-primary transition-colors bg-card border-border">
-              <CardContent className="pt-6 text-center">
-                <Crown className="w-12 h-12 mx-auto mb-4 text-primary" />
-                <h3 className="font-semibold">Premium</h3>
-                <p className="text-sm text-muted-foreground">
-                  {profile?.is_premium ? "Active" : "Upgrade now"}
-                </p>
+          <Link to="/premium" className="block">
+            <Card className={`glass-panel hover-lift cursor-pointer group h-full ${profile?.is_premium ? 'border-gold gold-glow' : ''}`}>
+              <CardContent className="pt-8 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl gradient-gold flex items-center justify-center group-hover:scale-110 transition-transform gold-glow">
+                  <Crown className="w-8 h-8 text-gold-foreground" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-xl mb-1">Premium</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {profile?.is_premium ? "Active" : "Upgrade now"}
+                  </p>
+                </div>
               </CardContent>
             </Card>
           </Link>
         </div>
 
         {/* Features Status */}
-        <Card className="bg-card border-border">
+        <Card className="glass-panel">
           <CardHeader>
-            <CardTitle>Available Features</CardTitle>
+            <CardTitle className="text-2xl">Available Features</CardTitle>
             <CardDescription>Your current access level</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             <FeatureItem title="Basic Wallet" unlocked />
             <FeatureItem title="Investment Plans" unlocked />
             <FeatureItem title="Transaction History" unlocked />
@@ -205,17 +241,17 @@ const Dashboard = () => {
 };
 
 const FeatureItem = ({ title, unlocked }: { title: string; unlocked: boolean }) => (
-  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-    <span className="font-medium">{title}</span>
+  <div className="flex items-center justify-between p-4 rounded-2xl glass-panel hover-lift">
+    <span className="font-medium text-base">{title}</span>
     {unlocked ? (
-      <div className="flex items-center gap-2 text-primary">
+      <div className="flex items-center gap-2 text-accent">
         <Unlock className="w-5 h-5" />
         <span className="text-sm font-semibold">Unlocked</span>
       </div>
     ) : (
       <div className="flex items-center gap-2 text-muted-foreground">
         <Lock className="w-5 h-5" />
-        <span className="text-sm">Locked</span>
+        <span className="text-sm">Premium Only</span>
       </div>
     )}
   </div>
