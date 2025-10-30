@@ -6,81 +6,61 @@
 
 @layer base {
   :root {
-    /* Future 2.0 - Luxurious Dark Theme */
-    /* Backgrounds */
-    --background: 240 6% 5%;  /* Deep Black #0D0D10 */
-    --foreground: 0 0% 100%;  /* Pure White */
-
-    /* Surfaces */
-    --card: 240 5% 9%;  /* Obsidian #16161A */
-    --card-foreground: 0 0% 100%;
-
-    /* Glass effect */
-    --glass: 240 5% 12%;
-    --glass-border: 0 0% 100%;
-
-    /* Popover */
-    --popover: 240 5% 9%;
-    --popover-foreground: 0 0% 100%;
-
-    /* Primary Gradient: Violet → Sky */
-    --primary: 262 83% 58%;  /* Violet #8B5CF6 */
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 262 90% 70%;
-
-    /* Accent Teal */
-    --accent: 174 94% 40%;  /* Deep Teal #14B8A6 */
-    --accent-foreground: 0 0% 100%;
-    --accent-glow: 174 100% 50%;
-
+    /* Galactic Wealth Palette - Future 2.0 */
+    --bg-0: 220 25% 3%;  /* #06060a - deep black base */
+    --bg-1: 220 20% 6%;  /* surface layer */
+    --bg-2: 220 15% 8%;  /* elevated surface */
+    
+    --background: 220 25% 3%;
+    --foreground: 216 12% 92%;  /* #E6E7EA */
+    
+    /* Glass & Materials */
+    --surface-glass: 0 0% 100% / 0.03;
+    --glass-blur: 20px;
+    --glass-border: 0 0% 100% / 0.1;
+    
+    /* Accent Colors - Liquid Gold & Neon Emerald */
+    --primary: 168 100% 45%;  /* #00E6C3 - neon emerald start */
+    --primary-variant: 263 100% 64%;  /* #7C46FF - cosmic purple end */
+    --primary-foreground: 220 25% 3%;
+    
+    --secondary: 220 20% 15%;
+    --secondary-foreground: 216 12% 92%;
+    
     /* Premium Gold */
-    --gold: 48 96% 53%;  /* Gold #FACC15 */
-    --gold-foreground: 240 6% 5%;
-    --gold-glow: 48 100% 60%;
-
-    /* Secondary */
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 100%;
-
-    /* Muted */
-    --muted: 240 5% 26%;
-    --muted-foreground: 240 5% 65%;  /* Silver Gray #A1A1AA */
-
-    /* Success / Error */
-    --success: 142 76% 36%;  /* Emerald #10B981 */
-    --destructive: 0 84% 60%;  /* Coral #F87171 */
-    --destructive-foreground: 0 0% 100%;
-
-    /* Borders */
-    --border: 240 4% 16%;
-    --input: 240 5% 16%;
-    --ring: 262 83% 58%;
-
+    --premium-gold: 45 93% 62%;  /* #F5C542 */
+    --premium-glow: 45 100% 70%;
+    
+    /* Status Colors */
+    --success: 151 64% 48%;  /* #26D07B - emerald */
+    --success-glow: 151 100% 60%;
+    --danger: 0 82% 71%;  /* #FF6B6B */
+    --danger-glow: 0 100% 75%;
+    
+    --muted: 220 8% 62%;  /* #9AA0A6 */
+    --muted-foreground: 220 8% 55%;
+    
+    --accent: 263 100% 64%;
+    --accent-foreground: 216 12% 92%;
+    
+    --destructive: 0 82% 71%;
+    --destructive-foreground: 216 12% 92%;
+    
+    --card: 220 20% 8%;
+    --card-foreground: 216 12% 92%;
+    --popover: 220 20% 8%;
+    --popover-foreground: 216 12% 92%;
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 168 100% 45%;
+    --radius: 24px;
+    
     /* Chart colors */
-    --chart-1: 262 83% 58%;
-    --chart-2: 174 94% 40%;
-    --chart-3: 48 96% 53%;
-    --chart-4: 142 76% 36%;
-    --chart-5: 217 91% 60%;
-
-    /* Radius */
-    --radius: 1.5rem;  /* 24px for luxury spacing */
-
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(174 94% 40%));
-    --gradient-gold: linear-gradient(135deg, hsl(48 96% 53%), hsl(38 92% 50%));
-    --gradient-dark: linear-gradient(180deg, hsl(240 6% 5%), hsl(240 5% 3%));
-    --gradient-glass: linear-gradient(145deg, hsla(240 5% 12% / 0.6), hsla(240 5% 10% / 0.4));
-
-    /* Shadows */
-    --shadow-glow: 0 0 40px hsla(262 83% 58% / 0.4);
-    --shadow-gold-glow: 0 0 40px hsla(48 96% 53% / 0.5);
-    --shadow-elegant: 0 8px 32px rgba(0, 0, 0, 0.6);
-    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.3);
-
-    /* Animation */
-    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-spring: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --chart-1: 168 100% 45%;
+    --chart-2: 263 100% 64%;
+    --chart-3: 45 93% 62%;
+    --chart-4: 151 64% 48%;
+    --chart-5: 220 100% 60%;
   }
 }
 
@@ -95,51 +75,104 @@
 }
 
 @layer utilities {
-  .glow-effect {
-    box-shadow: var(--shadow-glow);
-  }
-  
-  .gold-glow {
-    box-shadow: var(--shadow-gold-glow);
-  }
-  
-  .gradient-primary {
-    background: var(--gradient-primary);
-  }
-  
-  .gradient-gold {
-    background: var(--gradient-gold);
-  }
-  
-  .gradient-dark {
-    background: var(--gradient-dark);
-  }
-  
+  /* Glass Effects - Future 2.0 */
   .glass-panel {
-    background: var(--gradient-glass);
-    backdrop-filter: blur(20px);
-    border: 1px solid hsla(0 0% 100% / 0.1);
-    box-shadow: var(--shadow-glass);
+    background: linear-gradient(135deg, hsl(var(--surface-glass)), hsl(0 0% 100% / 0.05));
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6);
   }
-  
-  .hover-lift {
-    transition: transform 0.25s ease-in-out;
+
+  .glass-luxury {
+    background: linear-gradient(135deg, hsl(var(--surface-glass)), hsl(0 0% 100% / 0.05));
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.1);
   }
-  
-  .hover-lift:hover {
-    transform: translateY(-6px);
+
+  /* Glow Effects */
+  .glow-primary {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.5), 0 0 40px hsl(var(--primary) / 0.2);
   }
-  
-  .text-gradient {
-    background: var(--gradient-primary);
+
+  .glow-premium {
+    box-shadow: 0 0 40px hsl(var(--premium-gold) / 0.3);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  
-  .border-gradient {
-    border: 1px solid transparent;
-    background: linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
-                var(--gradient-primary) border-box;
+
+  .gradient-premium-text {
+    background: linear-gradient(90deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Hover Effects */
+  .hover-lift {
+    transition: transform 240ms cubic-bezier(0.25, 0.8, 0.25, 1), 
+                box-shadow 240ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6), 0 12px 48px hsl(220 25% 3% / 0.8);
+  }
+
+  /* Animations */
+  .breathing {
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.02); opacity: 0.9; }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px hsl(var(--premium-gold) / 0.3); }
+    50% { box-shadow: 0 0 40px hsl(var(--premium-gold) / 0.6), 0 0 60px hsl(var(--premium-gold) / 0.3); }
+  }
+
+  /* Shimmer Effect */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shimmer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.1), transparent);
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    to { left: 100%; }
+  }
+
+  /* Particle Field */
+  .particle-field {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at center, hsl(263 100% 64% / 0.05), transparent 70%);
+  }
+
+  /* Gradient Backgrounds */
+  .gradient-dark {
+    background: linear-gradient(180deg, hsl(220 25% 3%), hsl(220 30% 8%));
   }
 }

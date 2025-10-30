@@ -16,6 +16,8 @@ import {
   LogOut,
   Settings as SettingsIcon,
 } from "lucide-react";
+import { motion } from "framer-motion";
+import FloatingCoins from "@/components/FloatingCoins";
 
 interface Profile {
   is_premium: boolean;
@@ -84,30 +86,48 @@ const Dashboard = () => {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen bg-background">Loading...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-screen" style={{ background: 'hsl(var(--bg-0))' }}>
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+        >
+          <TrendingUp className="w-12 h-12 text-primary glow-primary" />
+        </motion.div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen gradient-dark relative overflow-hidden">
-      {/* Animated background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'hsl(var(--bg-0))' }}>
+      {/* Particle Field Background */}
+      <div className="particle-field" />
+      
+      {/* Floating Coins Canvas */}
+      <FloatingCoins enabled={true} />
+      
       {/* Header */}
-      <header className="glass-panel border-b border-border/50 sticky top-0 z-50">
+      <motion.header
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="glass-panel border-b border-border/50 sticky top-0 z-50"
+      >
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full gradient-primary glow-effect flex items-center justify-center">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              className="w-11 h-11 rounded-full flex items-center justify-center glow-primary"
+              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
+            >
               <TrendingUp className="text-white w-6 h-6" />
-            </div>
-            <span className="text-2xl font-bold text-gradient">FUTURE 2.0</span>
+            </motion.div>
+            <span className="text-2xl font-bold gradient-text">FUTURE 2.0</span>
           </div>
           <div className="flex items-center gap-3">
             {isAdmin && (
               <Link to="/admin">
-                <Button variant="glass" size="sm" className="gap-2">
+                <Button variant="outline" size="sm" className="gap-2 glass-panel border-primary/30 hover:border-primary">
                   <SettingsIcon className="w-4 h-4" />
                   Admin
                 </Button>
@@ -119,142 +139,218 @@ const Dashboard = () => {
             </Button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-12 relative z-10">
         {/* Welcome Section */}
-        <div className="mb-12">
-          <p className="text-accent text-sm uppercase tracking-widest mb-2">Dashboard</p>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-12"
+        >
+          <p className="text-primary text-sm uppercase tracking-widest mb-2">Dashboard</p>
           <h1 className="text-5xl font-bold mb-3">
-            Welcome back, <span className="text-gradient">{profile?.full_name || "User"}</span> 🔥
+            Welcome back, <span className="gradient-text">{profile?.full_name || "User"}</span>
+            {profile?.is_premium && (
+              <motion.span
+                animate={{ rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="inline-block ml-2"
+              >
+                <Crown className="w-10 h-10 text-[hsl(var(--premium-gold))]" />
+              </motion.span>
+            )}
           </h1>
           <p className="text-muted-foreground flex items-center gap-2">
             {profile?.is_premium ? (
-              <>
-                <span className="inline-flex items-center gap-2 glass-panel px-4 py-2 rounded-full">
-                  <Crown className="w-4 h-4 text-gold" />
-                  <span className="text-gold font-semibold">Elite Member</span>
-                </span>
-              </>
+              <span className="inline-flex items-center gap-2 glass-panel px-4 py-2 rounded-full glow-premium">
+                <Crown className="w-4 h-4 text-[hsl(var(--premium-gold))]" />
+                <span className="gradient-premium-text font-semibold">Elite Member</span>
+              </span>
             ) : (
               <span>Standard Account</span>
             )}
           </p>
-        </div>
+        </motion.div>
 
         {/* Balance Card */}
-        <Card className="mb-10 gradient-primary border-0 text-white glow-effect hover-lift">
-          <CardHeader>
-            <CardTitle className="text-3xl flex items-center gap-2">
-              <Wallet className="w-7 h-7" />
-              Account Balance
-            </CardTitle>
-            <CardDescription className="text-white/80">Your available funds</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-6xl font-bold tracking-tight">
-              ${Number(profile?.balance || 0).toFixed(2)}
-            </div>
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <Card 
+            className={`mb-10 border-0 text-white hover-lift ${profile?.is_premium ? 'glow-premium' : 'glow-primary'}`}
+            style={{ background: profile?.is_premium 
+              ? 'linear-gradient(135deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))' 
+              : 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' 
+            }}
+          >
+            <CardHeader>
+              <CardTitle className="text-3xl flex items-center gap-2">
+                <Wallet className="w-7 h-7" />
+                Account Balance
+              </CardTitle>
+              <CardDescription className="text-white/80">Your available funds</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <motion.div
+                className="text-6xl font-bold tracking-tight"
+                animate={{ scale: [1, 1.02, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                ${Number(profile?.balance || 0).toFixed(2)}
+              </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Quick Actions Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
-          <Link to="/investments" className="block">
-            <Card className="glass-panel hover-lift cursor-pointer group border-gradient h-full">
-              <CardContent className="pt-8 text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-2xl gradient-primary flex items-center justify-center group-hover:scale-110 transition-transform glow-effect">
-                  <LayoutDashboard className="w-8 h-8 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xl mb-1">Investment Plans</h3>
-                  <p className="text-sm text-muted-foreground">Browse & invest</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <h2 className="text-2xl font-bold mb-6 gradient-text">Quick Actions</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+            <Link to="/investments" className="block">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                  <CardContent className="pt-8 text-center space-y-4">
+                    <div
+                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary"
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
+                    >
+                      <LayoutDashboard className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-xl mb-1">Investment Plans</h3>
+                      <p className="text-sm text-muted-foreground">Browse & invest</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
 
-          <Link to="/deposits" className="block">
-            <Card className="glass-panel hover-lift cursor-pointer group h-full">
-              <CardContent className="pt-8 text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-accent to-teal-400 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_40px_rgba(20,184,166,0.4)]">
-                  <ArrowUpCircle className="w-8 h-8 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xl mb-1">Deposit</h3>
-                  <p className="text-sm text-muted-foreground">Add funds</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+            <Link to="/deposits" className="block">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                  <CardContent className="pt-8 text-center space-y-4">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary">
+                      <ArrowUpCircle className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-xl mb-1">Deposit</h3>
+                      <p className="text-sm text-muted-foreground">Add funds</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
 
-          <Link to="/withdrawals" className="block">
-            <Card className="glass-panel hover-lift cursor-pointer group h-full">
-              <CardContent className="pt-8 text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_40px_rgba(168,85,247,0.4)]">
-                  <ArrowDownCircle className="w-8 h-8 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xl mb-1">Withdraw</h3>
-                  <p className="text-sm text-muted-foreground">Cash out</p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
+            <Link to="/withdrawals" className="block">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                  <CardContent className="pt-8 text-center space-y-4">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary">
+                      <ArrowDownCircle className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-xl mb-1">Withdraw</h3>
+                      <p className="text-sm text-muted-foreground">Cash out</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
 
-          <Link to="/premium" className="block">
-            <Card className={`glass-panel hover-lift cursor-pointer group h-full ${profile?.is_premium ? 'border-gold gold-glow' : ''}`}>
-              <CardContent className="pt-8 text-center space-y-4">
-                <div className="w-16 h-16 mx-auto rounded-2xl gradient-gold flex items-center justify-center group-hover:scale-110 transition-transform gold-glow">
-                  <Crown className="w-8 h-8 text-gold-foreground" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-xl mb-1">Premium</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {profile?.is_premium ? "Active" : "Upgrade now"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
+            <Link to="/premium" className="block">
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+                className="shimmer"
+              >
+                <Card className={`glass-panel hover-lift cursor-pointer group h-full border-2 ${profile?.is_premium ? 'border-[hsl(var(--premium-gold))] glow-premium' : 'border-[hsl(var(--premium-gold))]/50'}`}>
+                  <CardContent className="pt-8 text-center space-y-4">
+                    <motion.div
+                      animate={{ rotate: profile?.is_premium ? [0, 360] : 0 }}
+                      transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform"
+                      style={{ 
+                        background: 'linear-gradient(90deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))',
+                        boxShadow: '0 0 40px hsl(var(--premium-gold) / 0.3)'
+                      }}
+                    >
+                      <Crown className="w-8 h-8 text-[hsl(var(--bg-0))]" />
+                    </motion.div>
+                    <div>
+                      <h3 className="font-bold text-xl mb-1 gradient-premium-text">Premium</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {profile?.is_premium ? "Active" : "Upgrade now"}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </Link>
+          </div>
+        </motion.div>
 
         {/* Features Status */}
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-2xl">Available Features</CardTitle>
-            <CardDescription>Your current access level</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <FeatureItem title="Basic Wallet" unlocked />
-            <FeatureItem title="Investment Plans" unlocked />
-            <FeatureItem title="Transaction History" unlocked />
-            <FeatureItem title="Exchange (Spot Trading)" unlocked={profile?.is_premium || false} />
-            <FeatureItem title="Multi-Wallets & API Keys" unlocked={profile?.is_premium || false} />
-            <FeatureItem title="KYC Fast-Track" unlocked={profile?.is_premium || false} />
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <h2 className="text-2xl font-bold mb-6 gradient-text">Available Features</h2>
+          <Card className="glass-luxury">
+            <CardHeader>
+              <CardTitle className="text-2xl">Your Access Level</CardTitle>
+              <CardDescription>Features unlocked with your account</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <FeatureItem title="Basic Wallet" unlocked />
+              <FeatureItem title="Investment Plans" unlocked />
+              <FeatureItem title="Transaction History" unlocked />
+              <FeatureItem title="Exchange (Spot Trading)" unlocked={profile?.is_premium || false} />
+              <FeatureItem title="Multi-Wallets & API Keys" unlocked={profile?.is_premium || false} />
+              <FeatureItem title="KYC Fast-Track" unlocked={profile?.is_premium || false} />
+            </CardContent>
+          </Card>
+        </motion.div>
       </main>
     </div>
   );
 };
 
 const FeatureItem = ({ title, unlocked }: { title: string; unlocked: boolean }) => (
-  <div className="flex items-center justify-between p-4 rounded-2xl glass-panel hover-lift">
+  <motion.div
+    initial={{ opacity: 0, x: -20 }}
+    animate={{ opacity: 1, x: 0 }}
+    whileHover={{ x: 4 }}
+    className="flex items-center justify-between p-4 rounded-2xl glass-panel hover-lift"
+  >
     <span className="font-medium text-base">{title}</span>
-    {unlocked ? (
-      <div className="flex items-center gap-2 text-accent">
-        <Unlock className="w-5 h-5" />
-        <span className="text-sm font-semibold">Unlocked</span>
-      </div>
-    ) : (
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Lock className="w-5 h-5" />
-        <span className="text-sm">Premium Only</span>
-      </div>
-    )}
-  </div>
+    <motion.div
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", stiffness: 200 }}
+    >
+      {unlocked ? (
+        <div className="flex items-center gap-2 text-primary glow-primary">
+          <Unlock className="w-5 h-5" />
+          <span className="text-sm font-semibold">Unlocked</span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Lock className="w-5 h-5" />
+          <span className="text-sm">Premium Only</span>
+        </div>
+      )}
+    </motion.div>
+  </motion.div>
 );
 
 export default Dashboard;
