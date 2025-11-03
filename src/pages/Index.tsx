@@ -3,12 +3,21 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, TrendingUp, Shield, Zap, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import FloatingCoins from "@/components/FloatingCoins";
+import CustomCursor from "@/components/CustomCursor";
+import { useTimeOfDay, getTimeBasedAmbient } from "@/hooks/useTimeOfDay";
 
 const Index = () => {
+  const timeOfDay = useTimeOfDay();
+  const timeBasedAmbient = getTimeBasedAmbient(timeOfDay);
+
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: 'hsl(var(--bg-0))' }}>
-      {/* Particle Field */}
-      <div className="particle-field" />
+      {/* Custom Cursor */}
+      <CustomCursor />
+      
+      {/* Time-based Ambient Particle Field */}
+      <div className="particle-field transition-all duration-1000" 
+           style={{ background: timeBasedAmbient }} />
       
       {/* Floating Coins */}
       <FloatingCoins enabled={true} />
@@ -23,7 +32,7 @@ const Index = () => {
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-            className="w-12 h-12 rounded-full flex items-center justify-center glow-primary"
+            className="w-12 h-12 rounded-full flex items-center justify-center glow-primary icon-breathe"
             style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
           >
             <Sparkles className="text-white w-6 h-6" />
@@ -110,10 +119,10 @@ const Index = () => {
         >
           <motion.div
             whileHover={{ y: -8 }}
-            className="glass-panel rounded-3xl p-8 space-y-6 group cursor-pointer border-primary/20 hover:border-primary"
+            className="glass-panel rounded-3xl p-8 space-y-6 group cursor-pointer border-primary/20 hover:border-primary quantum-ripple"
           >
             <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary"
+              className="w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe"
               style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
             >
               <TrendingUp className="w-8 h-8 text-white" />
@@ -126,9 +135,9 @@ const Index = () => {
 
           <motion.div
             whileHover={{ y: -8 }}
-            className="glass-panel rounded-3xl p-8 space-y-6 group cursor-pointer border-primary/20 hover:border-primary"
+            className="glass-panel rounded-3xl p-8 space-y-6 group cursor-pointer border-primary/20 hover:border-primary quantum-ripple"
           >
-            <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary">
+            <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe">
               <Shield className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-bold gradient-text">Bank-Grade Security</h3>

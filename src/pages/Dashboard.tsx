@@ -18,6 +18,9 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import FloatingCoins from "@/components/FloatingCoins";
+import CustomCursor from "@/components/CustomCursor";
+import { useMoodSystem, useMoodBackground, useMoodGlow } from "@/hooks/useMoodSystem";
+import { useTimeOfDay, getTimeBasedAmbient } from "@/hooks/useTimeOfDay";
 
 interface Profile {
   is_premium: boolean;
@@ -32,6 +35,12 @@ const Dashboard = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  
+  const mood = useMoodSystem((state) => state.mood);
+  const moodBackground = useMoodBackground(mood);
+  const moodGlow = useMoodGlow(mood);
+  const timeOfDay = useTimeOfDay();
+  const timeBasedAmbient = getTimeBasedAmbient(timeOfDay);
 
   useEffect(() => {
     fetchProfile();
@@ -99,9 +108,14 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ background: 'hsl(var(--bg-0))' }}>
-      {/* Particle Field Background */}
-      <div className="particle-field" />
+    <div className="min-h-screen relative overflow-hidden transition-all duration-1000" 
+         style={{ background: moodBackground }}>
+      {/* Custom Cursor */}
+      <CustomCursor />
+      
+      {/* Time-based Ambient Layer */}
+      <div className="particle-field transition-all duration-1000" 
+           style={{ background: timeBasedAmbient }} />
       
       {/* Floating Coins Canvas */}
       <FloatingCoins enabled={true} />
@@ -117,7 +131,7 @@ const Dashboard = () => {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="w-11 h-11 rounded-full flex items-center justify-center glow-primary"
+              className="w-11 h-11 rounded-full flex items-center justify-center glow-primary icon-breathe"
               style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
             >
               <TrendingUp className="text-white w-6 h-6" />
@@ -182,10 +196,12 @@ const Dashboard = () => {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <Card 
-            className={`mb-10 border-0 text-white hover-lift ${profile?.is_premium ? 'glow-premium' : 'glow-primary'}`}
-            style={{ background: profile?.is_premium 
-              ? 'linear-gradient(135deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))' 
-              : 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' 
+            className={`mb-10 border-0 text-white hover-lift pulse-heartbeat ${profile?.is_premium ? 'glow-premium' : 'glow-primary'}`}
+            style={{ 
+              background: profile?.is_premium 
+                ? 'linear-gradient(135deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))' 
+                : 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))',
+              boxShadow: moodGlow
             }}
           >
             <CardHeader>
@@ -217,10 +233,10 @@ const Dashboard = () => {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
             <Link to="/investments" className="block">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
                   <CardContent className="pt-8 text-center space-y-4">
                     <div
-                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary"
+                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe"
                       style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
                     >
                       <LayoutDashboard className="w-8 h-8 text-white" />
@@ -236,9 +252,9 @@ const Dashboard = () => {
 
             <Link to="/deposits" className="block">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
                   <CardContent className="pt-8 text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe">
                       <ArrowUpCircle className="w-8 h-8 text-white" />
                     </div>
                     <div>
@@ -252,9 +268,9 @@ const Dashboard = () => {
 
             <Link to="/withdrawals" className="block">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary">
+                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
                   <CardContent className="pt-8 text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe">
                       <ArrowDownCircle className="w-8 h-8 text-white" />
                     </div>
                     <div>

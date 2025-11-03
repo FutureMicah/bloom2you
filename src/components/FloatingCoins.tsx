@@ -1,13 +1,13 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface CoinProps {
   count?: number;
+  mousePosition?: { x: number; y: number };
 }
 
-function Coins({ count = 18 }: CoinProps) {
+function Coins({ count = 18, mousePosition }: CoinProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   
   const geometry = useMemo(() => {
@@ -55,9 +55,22 @@ function Coins({ count = 18 }: CoinProps) {
       const o = offsets[i];
       
       // Orbital motion with depth
-      const ox = o.x + Math.sin(t * o.speed + i) * 0.4;
-      const oy = o.y + Math.cos(t * o.speed + i * 0.7) * 0.3;
+      let ox = o.x + Math.sin(t * o.speed + i) * 0.4;
+      let oy = o.y + Math.cos(t * o.speed + i * 0.7) * 0.3;
       const oz = o.z + Math.sin(t * o.speed * 0.5 + i * 0.3) * 0.3;
+
+      // Cursor attraction/repulsion
+      if (mousePosition) {
+        const dx = (mousePosition.x / window.innerWidth) * 12 - 6 - ox;
+        const dy = -(mousePosition.y / window.innerHeight) * 8 + 4 - oy;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        
+        if (distance < 4) {
+          const force = (4 - distance) * 0.15;
+          ox -= dx * force;
+          oy -= dy * force;
+        }
+      }
 
       dummy.position.set(ox, oy, oz);
       
@@ -83,6 +96,17 @@ function Coins({ count = 18 }: CoinProps) {
 }
 
 export default function FloatingCoins({ enabled = true }: { enabled?: boolean }) {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
   if (!enabled) return null;
 
   return (
@@ -96,7 +120,7 @@ export default function FloatingCoins({ enabled = true }: { enabled?: boolean })
         <directionalLight intensity={0.4} position={[-5, -5, -5]} color="#7C46FF" />
         <pointLight position={[0, 0, 5]} intensity={0.5} color="#F5C542" />
         
-        <Coins count={18} />
+        <Coins count={18} mousePosition={mousePosition} />
       </Canvas>
     </div>
   );
