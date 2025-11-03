@@ -1,0 +1,216 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Crown, Edit, Search } from "lucide-react";
+import { motion } from "framer-motion";
+
+interface Profile {
+  id: string;
+  full_name: string;
+  balance: number;
+  is_premium: boolean;
+  created_at: string;
+  referral_code: string;
+}
+
+const AdminUsers = () => {
+  const [users, setUsers] = useState<Profile[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
+  const [editBalance, setEditBalance] = useState("");
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setUsers(data || []);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const updateUserBalance = async () => {
+    if (!selectedUser) return;
+
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ balance: Number(editBalance) })
+        .eq("id", selectedUser.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: "User balance updated successfully",
+      });
+
+      fetchUsers();
+      setSelectedUser(null);
+      setEditBalance("");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const togglePremium = async (userId: string, currentStatus: boolean) => {
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ 
+          is_premium: !currentStatus,
+          premium_since: !currentStatus ? new Date().toISOString() : null,
+        })
+        .eq("id", userId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: `Premium status ${!currentStatus ? "granted" : "revoked"}`,
+      });
+
+      fetchUsers();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const filteredUsers = users.filter(user =>
+    user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.referral_code?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
+      <Card className="glass-panel border-0">
+        <CardHeader>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <CardTitle className="text-2xl">User Management</CardTitle>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <Input
+                placeholder="Search users..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 glass-panel"
+              />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Balance</TableHead>
+                  <TableHead>Premium</TableHead>
+                  <TableHead>Referral Code</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredUsers.map((user) => (
+                  <TableRow key={user.id} className="hover:bg-primary/5">
+                    <TableCell className="font-medium">{user.full_name}</TableCell>
+                    <TableCell>${Number(user.balance || 0).toFixed(2)}</TableCell>
+                    <TableCell>
+                      {user.is_premium && <Crown className="w-4 h-4 text-yellow-500" />}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{user.referral_code}</TableCell>
+                    <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="glass-panel"
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setEditBalance(user.balance.toString());
+                              }}
+                            >
+                              <Edit className="w-3 h-3" />
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="glass-panel">
+                            <DialogHeader>
+                              <DialogTitle>Edit User Balance</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label>User: {selectedUser?.full_name}</Label>
+                              </div>
+                              <div>
+                                <Label htmlFor="balance">New Balance</Label>
+                                <Input
+                                  id="balance"
+                                  type="number"
+                                  step="0.01"
+                                  value={editBalance}
+                                  onChange={(e) => setEditBalance(e.target.value)}
+                                  className="glass-panel"
+                                />
+                              </div>
+                              <Button onClick={updateUserBalance} className="w-full">
+                                Update Balance
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+
+                        <Button
+                          size="sm"
+                          variant={user.is_premium ? "destructive" : "default"}
+                          onClick={() => togglePremium(user.id, user.is_premium)}
+                        >
+                          {user.is_premium ? "Revoke" : "Grant"} Premium
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
+export default AdminUsers;

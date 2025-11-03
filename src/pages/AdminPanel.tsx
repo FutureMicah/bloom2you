@@ -1,16 +1,107 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft } from "lucide-react";
+import AdminUsers from "@/components/admin/AdminUsers";
+import AdminDeposits from "@/components/admin/AdminDeposits";
+import AdminWithdrawals from "@/components/admin/AdminWithdrawals";
+import AdminInvestmentPlans from "@/components/admin/AdminInvestmentPlans";
+import AdminInvestments from "@/components/admin/AdminInvestments";
+import AdminPaymentGateways from "@/components/admin/AdminPaymentGateways";
+import AdminPremiumPlans from "@/components/admin/AdminPremiumPlans";
+import AdminKYC from "@/components/admin/AdminKYC";
+import AdminSettings from "@/components/admin/AdminSettings";
+import AdminAnalytics from "@/components/admin/AdminAnalytics";
+import { motion } from "framer-motion";
 
 const AdminPanel = () => {
+  const [activeTab, setActiveTab] = useState("analytics");
+
   return (
-    <div className="min-h-screen gradient-dark p-8">
-      <div className="container mx-auto max-w-6xl">
-        <Link to="/dashboard">
-          <Button variant="ghost" className="mb-6"><ArrowLeft className="w-4 h-4 mr-2" />Back to Dashboard</Button>
-        </Link>
-        <h1 className="text-4xl font-bold mb-8">Admin Panel</h1>
-        <p className="text-muted-foreground">Admin management coming soon...</p>
+    <div className="min-h-screen relative overflow-hidden transition-all duration-1000" 
+         style={{ background: 'linear-gradient(135deg, hsl(var(--bg-0)), hsl(var(--bg-1)))' }}>
+      <div className="particle-field" />
+      
+      <div className="container mx-auto px-4 py-8 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <Link to="/dashboard">
+            <Button variant="ghost" className="mb-6 glass-panel">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
+          </Link>
+          
+          <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-2">
+            Super Admin Control Center
+          </h1>
+          <p className="text-muted-foreground">Complete platform management & control</p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-5 lg:grid-cols-10 gap-2">
+              <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
+              <TabsTrigger value="users" className="text-xs">Users</TabsTrigger>
+              <TabsTrigger value="deposits" className="text-xs">Deposits</TabsTrigger>
+              <TabsTrigger value="withdrawals" className="text-xs">Withdrawals</TabsTrigger>
+              <TabsTrigger value="investments" className="text-xs">Investments</TabsTrigger>
+              <TabsTrigger value="plans" className="text-xs">Plans</TabsTrigger>
+              <TabsTrigger value="gateways" className="text-xs">Gateways</TabsTrigger>
+              <TabsTrigger value="premium" className="text-xs">Premium</TabsTrigger>
+              <TabsTrigger value="kyc" className="text-xs">KYC</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="analytics" className="space-y-4">
+              <AdminAnalytics />
+            </TabsContent>
+
+            <TabsContent value="users" className="space-y-4">
+              <AdminUsers />
+            </TabsContent>
+
+            <TabsContent value="deposits" className="space-y-4">
+              <AdminDeposits />
+            </TabsContent>
+
+            <TabsContent value="withdrawals" className="space-y-4">
+              <AdminWithdrawals />
+            </TabsContent>
+
+            <TabsContent value="investments" className="space-y-4">
+              <AdminInvestments />
+            </TabsContent>
+
+            <TabsContent value="plans" className="space-y-4">
+              <AdminInvestmentPlans />
+            </TabsContent>
+
+            <TabsContent value="gateways" className="space-y-4">
+              <AdminPaymentGateways />
+            </TabsContent>
+
+            <TabsContent value="premium" className="space-y-4">
+              <AdminPremiumPlans />
+            </TabsContent>
+
+            <TabsContent value="kyc" className="space-y-4">
+              <AdminKYC />
+            </TabsContent>
+
+            <TabsContent value="settings" className="space-y-4">
+              <AdminSettings />
+            </TabsContent>
+          </Tabs>
+        </motion.div>
       </div>
     </div>
   );
