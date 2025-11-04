@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_ui_settings: {
+        Row: {
+          id: string
+          keyname: string
+          updated_at: string | null
+          updated_by: string | null
+          value_json: Json
+        }
+        Insert: {
+          id?: string
+          keyname: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value_json: Json
+        }
+        Update: {
+          id?: string
+          keyname?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value_json?: Json
+        }
+        Relationships: []
+      }
+      cms_pages: {
+        Row: {
+          body: string | null
+          created_at: string | null
+          created_by: string | null
+          id: string
+          is_published: boolean | null
+          meta: Json | null
+          slug: string
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_published?: boolean | null
+          meta?: Json | null
+          slug: string
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          id?: string
+          is_published?: boolean | null
+          meta?: Json | null
+          slug?: string
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       deposits: {
         Row: {
           amount: number
@@ -183,6 +243,148 @@ export type Database = {
           },
         ]
       }
+      launchpad_projects: {
+        Row: {
+          allocation_per_user: number | null
+          created_at: string | null
+          description: string | null
+          end_at: string | null
+          id: string
+          metadata: Json | null
+          name: string
+          price: number | null
+          start_at: string | null
+          status: string | null
+          token_id: string | null
+          total_supply: number | null
+          updated_at: string | null
+          vesting: Json | null
+          whitelist: Json | null
+        }
+        Insert: {
+          allocation_per_user?: number | null
+          created_at?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          metadata?: Json | null
+          name: string
+          price?: number | null
+          start_at?: string | null
+          status?: string | null
+          token_id?: string | null
+          total_supply?: number | null
+          updated_at?: string | null
+          vesting?: Json | null
+          whitelist?: Json | null
+        }
+        Update: {
+          allocation_per_user?: number | null
+          created_at?: string | null
+          description?: string | null
+          end_at?: string | null
+          id?: string
+          metadata?: Json | null
+          name?: string
+          price?: number | null
+          start_at?: string | null
+          status?: string | null
+          token_id?: string | null
+          total_supply?: number | null
+          updated_at?: string | null
+          vesting?: Json | null
+          whitelist?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "launchpad_projects_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ncf_action_logs: {
+        Row: {
+          action_key: string | null
+          admin_id: string | null
+          created_at: string | null
+          id: string
+          new_value: string | null
+          note: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action_key?: string | null
+          admin_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_value?: string | null
+          note?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action_key?: string | null
+          admin_id?: string | null
+          created_at?: string | null
+          id?: string
+          new_value?: string | null
+          note?: string | null
+          old_value?: string | null
+        }
+        Relationships: []
+      }
+      p2p_orders: {
+        Row: {
+          amount: number
+          buyer_id: string | null
+          created_at: string | null
+          escrow_released: boolean | null
+          id: string
+          payment_method: string | null
+          price: number
+          seller_id: string | null
+          status: string | null
+          token_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          amount: number
+          buyer_id?: string | null
+          created_at?: string | null
+          escrow_released?: boolean | null
+          id?: string
+          payment_method?: string | null
+          price: number
+          seller_id?: string | null
+          status?: string | null
+          token_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          buyer_id?: string | null
+          created_at?: string | null
+          escrow_released?: boolean | null
+          id?: string
+          payment_method?: string | null
+          price?: number
+          seller_id?: string | null
+          status?: string | null
+          token_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "p2p_orders_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_gateways: {
         Row: {
           created_at: string | null
@@ -347,6 +549,33 @@ export type Database = {
           },
         ]
       }
+      referral_tiers: {
+        Row: {
+          commission_percent: number
+          created_at: string | null
+          id: string
+          level: number
+          min_referrals: number | null
+          name: string
+        }
+        Insert: {
+          commission_percent: number
+          created_at?: string | null
+          id?: string
+          level: number
+          min_referrals?: number | null
+          name: string
+        }
+        Update: {
+          commission_percent?: number
+          created_at?: string | null
+          id?: string
+          level?: number
+          min_referrals?: number | null
+          name?: string
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           commission: number | null
@@ -450,6 +679,132 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tokens: {
+        Row: {
+          confirmations_required: number | null
+          contract_address: string | null
+          created_at: string | null
+          decimals: number | null
+          explorer_url: string | null
+          id: string
+          logo_url: string | null
+          metadata: Json | null
+          min_deposit: number | null
+          min_withdraw: number | null
+          name: string
+          network: string | null
+          status: string | null
+          symbol: string
+          updated_at: string | null
+          withdraw_fee: number | null
+          withdraw_fee_type: string | null
+        }
+        Insert: {
+          confirmations_required?: number | null
+          contract_address?: string | null
+          created_at?: string | null
+          decimals?: number | null
+          explorer_url?: string | null
+          id?: string
+          logo_url?: string | null
+          metadata?: Json | null
+          min_deposit?: number | null
+          min_withdraw?: number | null
+          name: string
+          network?: string | null
+          status?: string | null
+          symbol: string
+          updated_at?: string | null
+          withdraw_fee?: number | null
+          withdraw_fee_type?: string | null
+        }
+        Update: {
+          confirmations_required?: number | null
+          contract_address?: string | null
+          created_at?: string | null
+          decimals?: number | null
+          explorer_url?: string | null
+          id?: string
+          logo_url?: string | null
+          metadata?: Json | null
+          min_deposit?: number | null
+          min_withdraw?: number | null
+          name?: string
+          network?: string | null
+          status?: string | null
+          symbol?: string
+          updated_at?: string | null
+          withdraw_fee?: number | null
+          withdraw_fee_type?: string | null
+        }
+        Relationships: []
+      }
+      trading_pairs: {
+        Row: {
+          base_token_id: string | null
+          created_at: string | null
+          id: string
+          lot_size: number | null
+          maker_fee: number | null
+          max_order: number | null
+          metadata: Json | null
+          min_order: number | null
+          quote_token_id: string | null
+          status: string | null
+          symbol: string
+          taker_fee: number | null
+          tick_size: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          base_token_id?: string | null
+          created_at?: string | null
+          id?: string
+          lot_size?: number | null
+          maker_fee?: number | null
+          max_order?: number | null
+          metadata?: Json | null
+          min_order?: number | null
+          quote_token_id?: string | null
+          status?: string | null
+          symbol: string
+          taker_fee?: number | null
+          tick_size?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          base_token_id?: string | null
+          created_at?: string | null
+          id?: string
+          lot_size?: number | null
+          maker_fee?: number | null
+          max_order?: number | null
+          metadata?: Json | null
+          min_order?: number | null
+          quote_token_id?: string | null
+          status?: string | null
+          symbol?: string
+          taker_fee?: number | null
+          tick_size?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trading_pairs_base_token_id_fkey"
+            columns: ["base_token_id"]
+            isOneToOne: false
+            referencedRelation: "tokens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trading_pairs_quote_token_id_fkey"
+            columns: ["quote_token_id"]
+            isOneToOne: false
+            referencedRelation: "tokens"
             referencedColumns: ["id"]
           },
         ]

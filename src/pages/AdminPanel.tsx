@@ -13,6 +13,12 @@ import AdminPremiumPlans from "@/components/admin/AdminPremiumPlans";
 import AdminKYC from "@/components/admin/AdminKYC";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
+import AdminTokens from "@/components/admin/AdminTokens";
+import AdminTradingPairs from "@/components/admin/AdminTradingPairs";
+import AdminLaunchpad from "@/components/admin/AdminLaunchpad";
+import AdminCMS from "@/components/admin/AdminCMS";
+import AdminThemeEditor from "@/components/admin/AdminThemeEditor";
+import AdminReferrals from "@/components/admin/AdminReferrals";
 import { motion } from "framer-motion";
 
 const AdminPanel = () => {
@@ -48,7 +54,7 @@ const AdminPanel = () => {
           transition={{ delay: 0.1 }}
         >
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-5 lg:grid-cols-10 gap-2">
+            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-1">
               <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
               <TabsTrigger value="users" className="text-xs">Users</TabsTrigger>
               <TabsTrigger value="deposits" className="text-xs">Deposits</TabsTrigger>
@@ -58,6 +64,12 @@ const AdminPanel = () => {
               <TabsTrigger value="gateways" className="text-xs">Gateways</TabsTrigger>
               <TabsTrigger value="premium" className="text-xs">Premium</TabsTrigger>
               <TabsTrigger value="kyc" className="text-xs">KYC</TabsTrigger>
+              <TabsTrigger value="tokens" className="text-xs">Tokens</TabsTrigger>
+              <TabsTrigger value="trading" className="text-xs">Trading</TabsTrigger>
+              <TabsTrigger value="launchpad" className="text-xs">Launchpad</TabsTrigger>
+              <TabsTrigger value="cms" className="text-xs">CMS</TabsTrigger>
+              <TabsTrigger value="theme" className="text-xs">Theme</TabsTrigger>
+              <TabsTrigger value="referrals" className="text-xs">Referrals</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
 
@@ -95,6 +107,30 @@ const AdminPanel = () => {
 
             <TabsContent value="kyc" className="space-y-4">
               <AdminKYC />
+            </TabsContent>
+
+            <TabsContent value="tokens" className="space-y-4">
+              <AdminTokens />
+            </TabsContent>
+
+            <TabsContent value="trading" className="space-y-4">
+              <AdminTradingPairs />
+            </TabsContent>
+
+            <TabsContent value="launchpad" className="space-y-4">
+              <AdminLaunchpad />
+            </TabsContent>
+
+            <TabsContent value="cms" className="space-y-4">
+              <AdminCMS />
+            </TabsContent>
+
+            <TabsContent value="theme" className="space-y-4">
+              <AdminThemeEditor />
+            </TabsContent>
+
+            <TabsContent value="referrals" className="space-y-4">
+              <AdminReferrals />
             </TabsContent>
 
             <TabsContent value="settings" className="space-y-4">
