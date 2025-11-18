@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Check, X } from "lucide-react";
 import { motion } from "framer-motion";
+import { logWithdrawalApproval, logBalanceChange } from "@/lib/auditLogger";
 
 interface Withdrawal {
   id: string;
@@ -68,6 +69,9 @@ const AdminWithdrawals = () => {
           description: "Withdrawal approved",
         });
 
+      // Log withdrawal approval
+      await logWithdrawalApproval(withdrawalId, userId, amount, "approved");
+
       toast({
         title: "Success",
         description: "Withdrawal approved",
@@ -96,12 +100,25 @@ const AdminWithdrawals = () => {
       // Refund balance
       const withdrawal = withdrawals.find(w => w.id === withdrawalId);
       if (withdrawal) {
-        const newBalance = Number(withdrawal.profiles.balance) + Number(amount);
+        const oldBalance = Number(withdrawal.profiles.balance);
+        const newBalance = oldBalance + Number(amount);
+        
         await supabase
           .from("profiles")
           .update({ balance: newBalance })
           .eq("id", userId);
+
+        // Log balance refund
+        await logBalanceChange(
+          userId,
+          oldBalance,
+          newBalance,
+          `Refund for rejected withdrawal ${withdrawalId}`
+        );
       }
+
+      // Log withdrawal rejection
+      await logWithdrawalApproval(withdrawalId, userId, amount, "rejected");
 
       toast({
         title: "Success",
