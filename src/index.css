@@ -31,29 +31,11 @@
     --premium-gold: 45 93% 62%;  /* #F5C542 */
     --premium-glow: 45 100% 70%;
     
-    /* Status Colors */
+    /* Success & Danger with enhanced glow */
     --success: 151 64% 48%;  /* #26D07B - emerald */
     --success-glow: 151 100% 60%;
     --danger: 0 82% 71%;  /* #FF6B6B */
     --danger-glow: 0 100% 75%;
-    
-    --muted: 220 8% 62%;  /* #9AA0A6 */
-    --muted-foreground: 220 8% 55%;
-    
-    --accent: 263 100% 64%;
-    --accent-foreground: 216 12% 92%;
-    
-    --destructive: 0 82% 71%;
-    --destructive-foreground: 216 12% 92%;
-    
-    --card: 220 20% 8%;
-    --card-foreground: 216 12% 92%;
-    --popover: 220 20% 8%;
-    --popover-foreground: 216 12% 92%;
-    --border: 220 15% 18%;
-    --input: 220 15% 18%;
-    --ring: 168 100% 45%;
-    --radius: 24px;
     
     /* Chart colors */
     --chart-1: 168 100% 45%;
