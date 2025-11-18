@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Wallet, CheckCircle, Clock, XCircle } from "lucide-react";
+import { validateWalletAddress, getAddressExample } from "@/lib/walletValidation";
 
 interface Profile {
   balance: number;
@@ -111,6 +112,17 @@ const Withdrawals = () => {
       return;
     }
 
+    // Validate wallet address
+    const validation = validateWalletAddress(walletAddress, selectedCurrency);
+    if (!validation.isValid) {
+      toast({ 
+        title: "Invalid Wallet Address", 
+        description: validation.error,
+        variant: "destructive" 
+      });
+      return;
+    }
+
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -119,7 +131,7 @@ const Withdrawals = () => {
       user_id: user.id,
       amount: withdrawAmount,
       currency: selectedCurrency,
-      wallet_address: walletAddress,
+      wallet_address: walletAddress.trim(),
       status: "pending"
     });
 
@@ -216,7 +228,7 @@ const Withdrawals = () => {
                 <div className="space-y-2">
                   <Label>Your Wallet Address</Label>
                   <Input
-                    placeholder="Enter your wallet address"
+                    placeholder={selectedCurrency ? getAddressExample(selectedCurrency) : "Select currency first"}
                     value={walletAddress}
                     onChange={(e) => setWalletAddress(e.target.value)}
                     required

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
+import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -65,7 +66,15 @@ const App = () => {
             />
             <Route
               path="/admin"
-              element={session ? <AdminPanel /> : <Navigate to="/auth" />}
+              element={
+                session ? (
+                  <ProtectedAdminRoute>
+                    <AdminPanel />
+                  </ProtectedAdminRoute>
+                ) : (
+                  <Navigate to="/auth" />
+                )
+              }
             />
             <Route
               path="/investments"

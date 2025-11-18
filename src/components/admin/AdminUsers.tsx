@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Crown, Edit, Search } from "lucide-react";
 import { motion } from "framer-motion";
+import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 
 interface Profile {
   id: string;
@@ -51,13 +52,44 @@ const AdminUsers = () => {
   const updateUserBalance = async () => {
     if (!selectedUser) return;
 
+    const newBalance = Number(editBalance);
+    
+    // Validation
+    if (isNaN(newBalance) || newBalance < 0) {
+      toast({
+        title: "Validation Error",
+        description: "Balance must be a positive number",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newBalance > 1000000000) { // 1 billion max
+      toast({
+        title: "Validation Error",
+        description: "Balance exceeds maximum allowed value",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
+      const oldBalance = selectedUser.balance;
+
       const { error } = await supabase
         .from("profiles")
-        .update({ balance: Number(editBalance) })
+        .update({ balance: newBalance })
         .eq("id", selectedUser.id);
 
       if (error) throw error;
+
+      // Log the balance change
+      await logBalanceChange(
+        selectedUser.id,
+        oldBalance,
+        newBalance,
+        "Manual admin balance adjustment"
+      );
 
       toast({
         title: "Success",
@@ -78,19 +110,24 @@ const AdminUsers = () => {
 
   const togglePremium = async (userId: string, currentStatus: boolean) => {
     try {
+      const newStatus = !currentStatus;
+
       const { error } = await supabase
         .from("profiles")
         .update({ 
-          is_premium: !currentStatus,
-          premium_since: !currentStatus ? new Date().toISOString() : null,
+          is_premium: newStatus,
+          premium_since: newStatus ? new Date().toISOString() : null,
         })
         .eq("id", userId);
 
       if (error) throw error;
 
+      // Log premium status change
+      await logPremiumStatusChange(userId, currentStatus, newStatus);
+
       toast({
         title: "Success",
-        description: `Premium status ${!currentStatus ? "granted" : "revoked"}`,
+        description: `Premium status ${newStatus ? "granted" : "revoked"}`,
       });
 
       fetchUsers();
