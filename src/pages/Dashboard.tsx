@@ -21,6 +21,8 @@ import FloatingCoins from "@/components/FloatingCoins";
 import CustomCursor from "@/components/CustomCursor";
 import { useMoodSystem, useMoodBackground, useMoodGlow } from "@/hooks/useMoodSystem";
 import { useTimeOfDay, getTimeBasedAmbient } from "@/hooks/useTimeOfDay";
+import MarketChart from "@/components/MarketChart";
+import Leaderboard from "@/components/Leaderboard";
 
 interface Profile {
   is_premium: boolean;
@@ -314,28 +316,37 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Features Status */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <h2 className="text-2xl font-bold mb-6 gradient-text">Available Features</h2>
-          <Card className="glass-luxury">
-            <CardHeader>
-              <CardTitle className="text-2xl">Your Access Level</CardTitle>
-              <CardDescription>Features unlocked with your account</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <FeatureItem title="Basic Wallet" unlocked />
-              <FeatureItem title="Investment Plans" unlocked />
-              <FeatureItem title="Transaction History" unlocked />
-              <FeatureItem title="Exchange (Spot Trading)" unlocked={profile?.is_premium || false} />
-              <FeatureItem title="Multi-Wallets & API Keys" unlocked={profile?.is_premium || false} />
-              <FeatureItem title="KYC Fast-Track" unlocked={profile?.is_premium || false} />
-            </CardContent>
-          </Card>
-        </motion.div>
+        {/* Main Content - Two Column Layout */}
+        <div className="grid lg:grid-cols-3 gap-6 mb-12">
+          {/* Left Column - Market Chart & Leaderboard */}
+          <div className="lg:col-span-2 space-y-6">
+            <MarketChart />
+            <Leaderboard />
+          </div>
+
+          {/* Right Column - Features Status */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <h2 className="text-2xl font-bold mb-6 gradient-text">Available Features</h2>
+            <Card className="glass-luxury">
+              <CardHeader>
+                <CardTitle className="text-2xl">Your Access Level</CardTitle>
+                <CardDescription>Features unlocked with your account</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <FeatureItem title="Basic Wallet" unlocked />
+                <FeatureItem title="Investment Plans" unlocked />
+                <FeatureItem title="Transaction History" unlocked />
+                <FeatureItem title="Exchange (Spot Trading)" unlocked={profile?.is_premium || false} />
+                <FeatureItem title="Multi-Wallets & API Keys" unlocked={profile?.is_premium || false} />
+                <FeatureItem title="KYC Fast-Track" unlocked={profile?.is_premium || false} />
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
       </main>
     </div>
   );

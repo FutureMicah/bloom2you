@@ -57,6 +57,18 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        premium: {
+          DEFAULT: "hsl(var(--premium-gold))",
+          glow: "hsl(var(--premium-glow))",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          glow: "hsl(var(--success-glow))",
+        },
+        danger: {
+          DEFAULT: "hsl(var(--danger))",
+          glow: "hsl(var(--danger-glow))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

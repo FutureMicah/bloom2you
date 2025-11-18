@@ -19,6 +19,7 @@ import AdminLaunchpad from "@/components/admin/AdminLaunchpad";
 import AdminCMS from "@/components/admin/AdminCMS";
 import AdminThemeEditor from "@/components/admin/AdminThemeEditor";
 import AdminReferrals from "@/components/admin/AdminReferrals";
+import AdminAuditLogs from "@/components/admin/AdminAuditLogs";
 import { motion } from "framer-motion";
 
 const AdminPanel = () => {
@@ -54,7 +55,7 @@ const AdminPanel = () => {
           transition={{ delay: 0.1 }}
         >
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-1">
+            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-1">
               <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
               <TabsTrigger value="users" className="text-xs">Users</TabsTrigger>
               <TabsTrigger value="deposits" className="text-xs">Deposits</TabsTrigger>
@@ -70,6 +71,7 @@ const AdminPanel = () => {
               <TabsTrigger value="cms" className="text-xs">CMS</TabsTrigger>
               <TabsTrigger value="theme" className="text-xs">Theme</TabsTrigger>
               <TabsTrigger value="referrals" className="text-xs">Referrals</TabsTrigger>
+              <TabsTrigger value="audit" className="text-xs">Audit Logs</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
 
@@ -131,6 +133,10 @@ const AdminPanel = () => {
 
             <TabsContent value="referrals" className="space-y-4">
               <AdminReferrals />
+            </TabsContent>
+
+            <TabsContent value="audit" className="space-y-4">
+              <AdminAuditLogs />
             </TabsContent>
 
             <TabsContent value="settings" className="space-y-4">

@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Copy, CheckCircle, Clock } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { validateWalletAddress, getAddressExample } from "@/lib/walletValidation";
 
 interface PaymentGateway {
   id: string;
@@ -79,11 +80,24 @@ const Deposits = () => {
       return;
     }
 
+    // Validate wallet address before submission
+    const gateway = gateways.find(g => g.id === selectedGateway);
+    if (gateway?.wallet_address) {
+      const validation = validateWalletAddress(gateway.wallet_address, gateway.currency);
+      if (!validation.isValid) {
+        toast({ 
+          title: "Invalid Wallet Address", 
+          description: validation.error || "The gateway wallet address is invalid. Please contact support.",
+          variant: "destructive" 
+        });
+        return;
+      }
+    }
+
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const gateway = gateways.find(g => g.id === selectedGateway);
     const { error } = await supabase.from("deposits").insert({
       user_id: user.id,
       amount: parseFloat(amount),

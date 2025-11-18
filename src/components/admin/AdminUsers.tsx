@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Crown, Edit, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 
 interface Profile {
   id: string;
@@ -25,6 +26,9 @@ const AdminUsers = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [editBalance, setEditBalance] = useState("");
+  const [showBalanceConfirm, setShowBalanceConfirm] = useState(false);
+  const [showPremiumConfirm, setShowPremiumConfirm] = useState(false);
+  const [pendingPremiumUser, setPendingPremiumUser] = useState<{ id: string; status: boolean } | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -49,7 +53,7 @@ const AdminUsers = () => {
     }
   };
 
-  const updateUserBalance = async () => {
+  const handleBalanceUpdateClick = () => {
     if (!selectedUser) return;
 
     const newBalance = Number(editBalance);
@@ -64,7 +68,7 @@ const AdminUsers = () => {
       return;
     }
 
-    if (newBalance > 1000000000) { // 1 billion max
+    if (newBalance > 1000000000) {
       toast({
         title: "Validation Error",
         description: "Balance exceeds maximum allowed value",
@@ -72,6 +76,20 @@ const AdminUsers = () => {
       });
       return;
     }
+
+    // Show confirmation for changes over $1000
+    const balanceDiff = Math.abs(newBalance - selectedUser.balance);
+    if (balanceDiff > 1000) {
+      setShowBalanceConfirm(true);
+    } else {
+      updateUserBalance();
+    }
+  };
+
+  const updateUserBalance = async () => {
+    if (!selectedUser) return;
+
+    const newBalance = Number(editBalance);
 
     try {
       const oldBalance = selectedUser.balance;
@@ -83,7 +101,6 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
-      // Log the balance change
       await logBalanceChange(
         selectedUser.id,
         oldBalance,
@@ -99,6 +116,7 @@ const AdminUsers = () => {
       fetchUsers();
       setSelectedUser(null);
       setEditBalance("");
+      setShowBalanceConfirm(false);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -108,8 +126,16 @@ const AdminUsers = () => {
     }
   };
 
-  const togglePremium = async (userId: string, currentStatus: boolean) => {
+  const handlePremiumToggleClick = (userId: string, currentStatus: boolean) => {
+    setPendingPremiumUser({ id: userId, status: currentStatus });
+    setShowPremiumConfirm(true);
+  };
+
+  const togglePremium = async () => {
+    if (!pendingPremiumUser) return;
+
     try {
+      const { id: userId, status: currentStatus } = pendingPremiumUser;
       const newStatus = !currentStatus;
 
       const { error } = await supabase
@@ -122,7 +148,6 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
-      // Log premium status change
       await logPremiumStatusChange(userId, currentStatus, newStatus);
 
       toast({
@@ -131,6 +156,8 @@ const AdminUsers = () => {
       });
 
       fetchUsers();
+      setShowPremiumConfirm(false);
+      setPendingPremiumUser(null);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -223,9 +250,9 @@ const AdminUsers = () => {
                                   className="glass-panel"
                                 />
                               </div>
-                              <Button onClick={updateUserBalance} className="w-full">
-                                Update Balance
-                              </Button>
+              <Button onClick={handleBalanceUpdateClick} className="w-full">
+                Update Balance
+              </Button>
                             </div>
                           </DialogContent>
                         </Dialog>
@@ -233,7 +260,7 @@ const AdminUsers = () => {
                         <Button
                           size="sm"
                           variant={user.is_premium ? "destructive" : "default"}
-                          onClick={() => togglePremium(user.id, user.is_premium)}
+                          onClick={() => handlePremiumToggleClick(user.id, user.is_premium)}
                         >
                           {user.is_premium ? "Revoke" : "Grant"} Premium
                         </Button>
