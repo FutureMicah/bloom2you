@@ -1,0 +1,39 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import Sidebar from "./Sidebar";
+import Topbar from "./Topbar";
+
+interface ShellProfile {
+  full_name?: string | null;
+  is_premium?: boolean | null;
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const [profile, setProfile] = useState<ShellProfile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const [{ data: p }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("full_name, is_premium").eq("id", user.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle(),
+      ]);
+      setProfile(p || {});
+      setIsAdmin(!!roles);
+    })();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex">
+      <Sidebar isAdmin={isAdmin} />
+      <div className="flex-1 min-w-0">
+        <div className="px-4 lg:px-8">
+          <Topbar fullName={profile?.full_name} isPremium={!!profile?.is_premium} isAdmin={isAdmin} />
+          <main className="py-6 lg:py-8 max-w-[1400px] mx-auto">{children}</main>
+        </div>
+      </div>
+    </div>
+  );
+}
