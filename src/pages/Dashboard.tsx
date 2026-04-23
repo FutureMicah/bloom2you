@@ -1,383 +1,229 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate, Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import {
-  TrendingUp,
-  Wallet,
-  Lock,
-  Unlock,
-  LayoutDashboard,
-  ArrowUpCircle,
-  ArrowDownCircle,
-  Crown,
-  LogOut,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import AppShell from "@/components/bloom/AppShell";
 import { motion } from "framer-motion";
-import FloatingCoins from "@/components/FloatingCoins";
-import CustomCursor from "@/components/CustomCursor";
-import { useMoodSystem, useMoodBackground, useMoodGlow } from "@/hooks/useMoodSystem";
-import { useTimeOfDay, getTimeBasedAmbient } from "@/hooks/useTimeOfDay";
-import MarketChart from "@/components/MarketChart";
-import Leaderboard from "@/components/Leaderboard";
+import {
+  Wallet, TrendingUp, Target, Sparkles, ArrowDownToLine, ArrowUpFromLine,
+  LineChart as LineIcon, Crown, BarChart3, Trophy,
+} from "lucide-react";
+import StatCard from "@/components/dashboard/StatCard";
+import QuickActionTile from "@/components/dashboard/QuickActionTile";
+import PortfolioChart from "@/components/dashboard/PortfolioChart";
+import AllocationDonut from "@/components/dashboard/AllocationDonut";
+import RecentActivity from "@/components/dashboard/RecentActivity";
+import GoalsWidget from "@/components/dashboard/GoalsWidget";
+import AIInsightCard from "@/components/dashboard/AIInsightCard";
+import MarketTicker from "@/components/dashboard/MarketTicker";
+import { Button } from "@/components/ui/button";
+import { fmtUSD, fmtPct } from "@/lib/format";
+import { Link } from "react-router-dom";
 
 interface Profile {
-  is_premium: boolean;
-  premium_since: string | null;
-  balance: number;
-  full_name: string;
+  is_premium: boolean | null;
+  balance: number | null;
+  full_name: string | null;
 }
+
+interface Investment { amount: number; profit_earned: number | null; status: string | null; }
+interface Tx { id: string; type: string; amount: number; description: string | null; created_at: string | null; }
+interface Goal { id: string; title: string; current_amount: number; target_amount: number; }
 
 const Dashboard = () => {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [investments, setInvestments] = useState<Investment[]>([]);
+  const [transactions, setTransactions] = useState<Tx[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [snapshots, setSnapshots] = useState<{ date: string; value: number }[]>([]);
+  const [range, setRange] = useState<"1W" | "1M" | "3M" | "1Y">("1M");
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  
-  const mood = useMoodSystem((state) => state.mood);
-  const moodBackground = useMoodBackground(mood);
-  const moodGlow = useMoodGlow(mood);
-  const timeOfDay = useTimeOfDay();
-  const timeBasedAmbient = getTimeBasedAmbient(timeOfDay);
 
-  useEffect(() => {
-    fetchProfile();
-    checkAdminRole();
-  }, []);
+  useEffect(() => { load(); }, []);
 
-  const fetchProfile = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+  const load = async () => {
+    setLoading(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
 
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
+    const [pRes, iRes, tRes, gRes, sRes] = await Promise.all([
+      supabase.from("profiles").select("is_premium, balance, full_name").eq("id", user.id).maybeSingle(),
+      supabase.from("investments").select("amount, profit_earned, status").eq("user_id", user.id),
+      supabase.from("transactions").select("id, type, amount, description, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(8),
+      supabase.from("goals").select("id, title, current_amount, target_amount").eq("user_id", user.id).limit(3),
+      supabase.from("portfolio_snapshots").select("snapshot_date, balance").eq("user_id", user.id).order("snapshot_date", { ascending: true }),
+    ]);
 
-      if (error) throw error;
-      setProfile(data);
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
+    setProfile(pRes.data as Profile);
+    setInvestments((iRes.data as Investment[]) || []);
+    setTransactions((tRes.data as Tx[]) || []);
+    setGoals((gRes.data as Goal[]) || []);
+    setSnapshots(((sRes.data as any[]) || []).map((s) => ({ date: new Date(s.snapshot_date).toLocaleDateString("en", { month: "short", day: "numeric" }), value: Number(s.balance) })));
+    setLoading(false);
   };
 
-  const checkAdminRole = async () => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+  const balance = Number(profile?.balance || 0);
+  const invested = investments.reduce((s, i) => s + Number(i.amount || 0), 0);
+  const profit = investments.reduce((s, i) => s + Number(i.profit_earned || 0), 0);
+  const activeCount = investments.filter((i) => i.status === "active").length;
+  const totalNet = balance + invested + profit;
+  const gainPct = invested > 0 ? (profit / invested) * 100 : 0;
 
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .single();
-
-      setIsAdmin(!!data);
-    } catch (error) {
-      // Not an admin
-    }
-  };
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate("/");
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen" style={{ background: 'hsl(var(--bg-0))' }}>
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        >
-          <TrendingUp className="w-12 h-12 text-primary glow-primary" />
-        </motion.div>
-      </div>
-    );
-  }
+  // Allocation
+  const allocation = [
+    { name: "Wallet", value: Math.max(0.01, balance) },
+    { name: "Invested", value: Math.max(0.01, invested) },
+    { name: "Profit", value: Math.max(0.01, profit) },
+  ];
 
   return (
-    <div className="min-h-screen relative overflow-hidden transition-all duration-1000" 
-         style={{ background: moodBackground }}>
-      {/* Custom Cursor */}
-      <CustomCursor />
-      
-      {/* Time-based Ambient Layer */}
-      <div className="particle-field transition-all duration-1000" 
-           style={{ background: timeBasedAmbient }} />
-      
-      {/* Floating Coins Canvas */}
-      <FloatingCoins enabled={true} />
-      
-      {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
+    <AppShell>
+      <MarketTicker />
+      <div className="mt-6 mb-6">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-end justify-between flex-wrap gap-3"
+        >
+          <div>
+            <p className="text-xs uppercase tracking-widest text-primary font-bold">Dashboard</p>
+            <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-1">
+              Hello, <span className="text-primary">{profile?.full_name?.split(" ")[0] || "Investor"}</span> 👋
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">Here's how your wealth is growing today.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            {(["1W","1M","3M","1Y"] as const).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRange(r)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                  range === r ? "bg-foreground text-background" : "bg-card border border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >{r}</button>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Hero balance card */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-panel border-b border-border/50 sticky top-0 z-50"
+        transition={{ delay: 0.05 }}
+        className="surface-dark p-6 md:p-8 mb-6 relative overflow-hidden"
       >
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="w-11 h-11 rounded-full flex items-center justify-center glow-primary icon-breathe"
-              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
-            >
-              <TrendingUp className="text-white w-6 h-6" />
-            </motion.div>
-            <span className="text-2xl font-bold gradient-text">FUTURE 2.0</span>
-          </div>
-          <div className="flex items-center gap-3">
-            {isAdmin && (
-              <Link to="/admin">
-                <Button variant="outline" size="sm" className="gap-2 glass-panel border-primary/30 hover:border-primary">
-                  <SettingsIcon className="w-4 h-4" />
-                  Admin
-                </Button>
-              </Link>
-            )}
-            <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2">
-              <LogOut className="w-4 h-4" />
-              Logout
-            </Button>
-          </div>
-        </div>
-      </motion.header>
-
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 relative z-10">
-        {/* Welcome Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-12"
-        >
-          <p className="text-primary text-sm uppercase tracking-widest mb-2">Dashboard</p>
-          <h1 className="text-5xl font-bold mb-3">
-            Welcome back, <span className="gradient-text">{profile?.full_name || "User"}</span>
-            {profile?.is_premium && (
-              <motion.span
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="inline-block ml-2"
-              >
-                <Crown className="w-10 h-10 text-[hsl(var(--premium-gold))]" />
-              </motion.span>
-            )}
-          </h1>
-          <p className="text-muted-foreground flex items-center gap-2">
-            {profile?.is_premium ? (
-              <span className="inline-flex items-center gap-2 glass-panel px-4 py-2 rounded-full glow-premium">
-                <Crown className="w-4 h-4 text-[hsl(var(--premium-gold))]" />
-                <span className="gradient-premium-text font-semibold">Elite Member</span>
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary-glow/20 blur-3xl" />
+        <div className="absolute -left-10 bottom-0 h-40 w-40 rounded-full bg-premium/15 blur-3xl" />
+        <div className="relative grid lg:grid-cols-2 gap-8">
+          <div>
+            <p className="text-xs uppercase tracking-widest text-white/70 font-bold">Net worth</p>
+            <h2 className="font-display text-5xl md:text-6xl font-extrabold mt-2 num-tabular tracking-tight">
+              {fmtUSD(totalNet)}
+            </h2>
+            <div className="flex items-center gap-3 mt-3">
+              <span className="pill bg-success-glow/20 text-success-glow border border-success-glow/30">
+                <TrendingUp className="h-3 w-3" /> {fmtPct(gainPct || 4.32)}
               </span>
-            ) : (
-              <span>Standard Account</span>
-            )}
-          </p>
-        </motion.div>
-
-        {/* Balance Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-        >
-          <Card 
-            className={`mb-10 border-0 text-white hover-lift pulse-heartbeat ${profile?.is_premium ? 'glow-premium' : 'glow-primary'}`}
-            style={{ 
-              background: profile?.is_premium 
-                ? 'linear-gradient(135deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))' 
-                : 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))',
-              boxShadow: moodGlow
-            }}
-          >
-            <CardHeader>
-              <CardTitle className="text-3xl flex items-center gap-2">
-                <Wallet className="w-7 h-7" />
-                Account Balance
-              </CardTitle>
-              <CardDescription className="text-white/80">Your available funds</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <motion.div
-                className="text-6xl font-bold tracking-tight"
-                animate={{ scale: [1, 1.02, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              >
-                ${Number(profile?.balance || 0).toFixed(2)}
-              </motion.div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Quick Actions Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <h2 className="text-2xl font-bold mb-6 gradient-text">Quick Actions</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
-            <Link to="/investments" className="block">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
-                  <CardContent className="pt-8 text-center space-y-4">
-                    <div
-                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe"
-                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)))' }}
-                    >
-                      <LayoutDashboard className="w-8 h-8 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-xl mb-1">Investment Plans</h3>
-                      <p className="text-sm text-muted-foreground">Browse & invest</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </Link>
-
-            <Link to="/deposits" className="block">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
-                  <CardContent className="pt-8 text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe">
-                      <ArrowUpCircle className="w-8 h-8 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-xl mb-1">Deposit</h3>
-                      <p className="text-sm text-muted-foreground">Add funds</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </Link>
-
-            <Link to="/withdrawals" className="block">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Card className="glass-panel hover-lift cursor-pointer group h-full border-primary/20 hover:border-primary quantum-ripple">
-                  <CardContent className="pt-8 text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-2xl bg-[hsl(var(--accent))] flex items-center justify-center group-hover:scale-110 transition-transform glow-primary icon-breathe">
-                      <ArrowDownCircle className="w-8 h-8 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-xl mb-1">Withdraw</h3>
-                      <p className="text-sm text-muted-foreground">Cash out</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </Link>
-
-            <Link to="/premium" className="block">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                className="shimmer"
-              >
-                <Card className={`glass-panel hover-lift cursor-pointer group h-full border-2 ${profile?.is_premium ? 'border-[hsl(var(--premium-gold))] glow-premium' : 'border-[hsl(var(--premium-gold))]/50'}`}>
-                  <CardContent className="pt-8 text-center space-y-4">
-                    <motion.div
-                      animate={{ rotate: profile?.is_premium ? [0, 360] : 0 }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                      className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform"
-                      style={{ 
-                        background: 'linear-gradient(90deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)))',
-                        boxShadow: '0 0 40px hsl(var(--premium-gold) / 0.3)'
-                      }}
-                    >
-                      <Crown className="w-8 h-8 text-[hsl(var(--bg-0))]" />
-                    </motion.div>
-                    <div>
-                      <h3 className="font-bold text-xl mb-1 gradient-premium-text">Premium</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {profile?.is_premium ? "Active" : "Upgrade now"}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </Link>
+              <span className="text-xs text-white/70">vs last month</span>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button asChild className="bg-white text-foreground hover:bg-white/90 rounded-xl shadow-soft">
+                <Link to="/deposits"><ArrowDownToLine className="h-4 w-4 mr-1.5" /> Deposit</Link>
+              </Button>
+              <Button asChild variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+                <Link to="/investments"><Sparkles className="h-4 w-4 mr-1.5" /> Invest</Link>
+              </Button>
+              <Button asChild variant="ghost" className="text-white hover:bg-white/10 rounded-xl">
+                <Link to="/withdrawals"><ArrowUpFromLine className="h-4 w-4 mr-1.5" /> Withdraw</Link>
+              </Button>
+            </div>
           </div>
-        </motion.div>
-
-        {/* Main Content - Two Column Layout */}
-        <div className="grid lg:grid-cols-3 gap-6 mb-12">
-          {/* Left Column - Market Chart & Leaderboard */}
-          <div className="lg:col-span-2 space-y-6">
-            <MarketChart />
-            <Leaderboard />
+          <div className="-mr-2">
+            <PortfolioChart data={snapshots.length > 0 ? snapshots : undefined} color="hsl(var(--primary-glow))" height={200} />
           </div>
-
-          {/* Right Column - Features Status */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <h2 className="text-2xl font-bold mb-6 gradient-text">Available Features</h2>
-            <Card className="glass-luxury">
-              <CardHeader>
-                <CardTitle className="text-2xl">Your Access Level</CardTitle>
-                <CardDescription>Features unlocked with your account</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <FeatureItem title="Basic Wallet" unlocked />
-                <FeatureItem title="Investment Plans" unlocked />
-                <FeatureItem title="Transaction History" unlocked />
-                <FeatureItem title="Exchange (Spot Trading)" unlocked={profile?.is_premium || false} />
-                <FeatureItem title="Multi-Wallets & API Keys" unlocked={profile?.is_premium || false} />
-                <FeatureItem title="KYC Fast-Track" unlocked={profile?.is_premium || false} />
-              </CardContent>
-            </Card>
-          </motion.div>
         </div>
-      </main>
-    </div>
+      </motion.div>
+
+      {/* Stat cards */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatCard label="Wallet balance" value={fmtUSD(balance)} delta="+5.2%" positive icon={Wallet} accent="emerald" spark={[3,4,3,5,6,5,7,8,7,9]} />
+        <StatCard label="Total invested" value={fmtUSD(invested)} delta="+7.1%" positive icon={TrendingUp} accent="blue" spark={[2,3,2,4,3,5,4,6,5,7]} />
+        <StatCard label="Profit earned" value={fmtUSD(profit)} delta="+8.3%" positive icon={Sparkles} accent="amber" spark={[1,2,3,2,4,3,5,6,7,8]} />
+        <StatCard label="Active plans" value={String(activeCount)} delta={`${activeCount} live`} positive icon={BarChart3} accent="violet" spark={[1,1,2,2,3,3,4,4,5,5]} />
+      </div>
+
+      {/* Quick actions */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <QuickActionTile to="/markets" icon={LineIcon} label="Live markets" desc="Crypto prices" tone="primary" />
+        <QuickActionTile to="/investments" icon={TrendingUp} label="Invest now" desc="Browse plans" tone="mint" />
+        <QuickActionTile to="/goals" icon={Target} label="Set a goal" desc="Track progress" tone="amber" />
+        <QuickActionTile to="/learn" icon={Sparkles} label="Learn" desc="AI articles" tone="violet" />
+      </div>
+
+      {/* Main grid */}
+      <div className="grid lg:grid-cols-3 gap-4 mb-6">
+        <div className="lg:col-span-2 surface-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Performance</p>
+              <h3 className="font-bold text-lg">Portfolio over time</h3>
+            </div>
+            <Link to="/insights" className="text-xs text-primary font-semibold hover:underline">View details →</Link>
+          </div>
+          <PortfolioChart data={snapshots.length > 0 ? snapshots : undefined} height={260} />
+        </div>
+        <div className="surface-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Allocation</p>
+              <h3 className="font-bold text-lg">Where your money is</h3>
+            </div>
+          </div>
+          <AllocationDonut data={allocation} total={totalNet} />
+          <div className="mt-3 space-y-1.5">
+            {allocation.map((a, i) => (
+              <div key={a.name} className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: `hsl(var(--chart-${i+1}))` }} />
+                  <span className="text-muted-foreground">{a.name}</span>
+                </div>
+                <span className="num-tabular font-semibold">{fmtUSD(a.value)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-4 mb-6">
+        <AIInsightCard balance={balance} invested={invested} profit={profit} />
+        <GoalsWidget goals={goals} />
+        <div className="surface-card p-6">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Activity</p>
+              <h3 className="font-bold text-lg">Recent</h3>
+            </div>
+            <Link to="/insights" className="text-xs text-primary font-semibold hover:underline">All →</Link>
+          </div>
+          <RecentActivity items={transactions} />
+        </div>
+      </div>
+
+      <div className="surface-mint p-6 mb-2 flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-gold shadow-gold">
+            <Crown className="h-6 w-6 text-foreground" />
+          </div>
+          <div>
+            <p className="font-bold text-foreground">Become a Premium investor</p>
+            <p className="text-sm text-muted-foreground">Unlock pro charts, multi-wallets, AI deep-dives.</p>
+          </div>
+        </div>
+        <Button asChild className="rounded-xl bg-foreground text-background hover:bg-foreground/90">
+          <Link to="/premium">Upgrade <Trophy className="h-4 w-4 ml-1.5" /></Link>
+        </Button>
+      </div>
+    </AppShell>
   );
 };
-
-const FeatureItem = ({ title, unlocked }: { title: string; unlocked: boolean }) => (
-  <motion.div
-    initial={{ opacity: 0, x: -20 }}
-    animate={{ opacity: 1, x: 0 }}
-    whileHover={{ x: 4 }}
-    className="flex items-center justify-between p-4 rounded-2xl glass-panel hover-lift"
-  >
-    <span className="font-medium text-base">{title}</span>
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ type: "spring", stiffness: 200 }}
-    >
-      {unlocked ? (
-        <div className="flex items-center gap-2 text-primary glow-primary">
-          <Unlock className="w-5 h-5" />
-          <span className="text-sm font-semibold">Unlocked</span>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Lock className="w-5 h-5" />
-          <span className="text-sm">Premium Only</span>
-        </div>
-      )}
-    </motion.div>
-  </motion.div>
-);
 
 export default Dashboard;
