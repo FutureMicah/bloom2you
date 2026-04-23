@@ -1,45 +1,41 @@
-import { Link } from "react-router-dom";
+import AppShell from "@/components/bloom/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Crown } from "lucide-react";
+import { Crown, CheckCircle2 } from "lucide-react";
 
-const Premium = () => {
-  return (
-    <div className="min-h-screen gradient-dark p-8">
-      <div className="container mx-auto max-w-4xl">
-        <Link to="/dashboard">
-          <Button variant="ghost" className="mb-6"><ArrowLeft className="w-4 h-4 mr-2" />Back to Dashboard</Button>
-        </Link>
-        <Card className="bg-card border-primary">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Crown className="w-8 h-8 text-primary" />
-              <CardTitle className="text-3xl">Premium Membership</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div>
-              <p className="text-5xl font-bold text-primary mb-2">$200</p>
-              <p className="text-muted-foreground">One-time payment • Lifetime access</p>
-            </div>
-            <div className="space-y-2">
-              <p className="font-semibold text-lg">Unlock all features:</p>
-              <ul className="space-y-2 text-muted-foreground">
-                <li>✓ Exchange (Spot Trading)</li>
-                <li>✓ Multi-Wallets & API Keys</li>
-                <li>✓ KYC Fast-Track</li>
-                <li>✓ Advanced Charts</li>
-                <li>✓ Priority Support</li>
-              </ul>
-            </div>
-            <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" size="lg">
-              Upgrade to Premium
-            </Button>
-          </CardContent>
-        </Card>
+const features = [
+  "Spot trading & multi-wallets",
+  "API key management",
+  "KYC fast-track",
+  "Advanced charting (TradingView)",
+  "AI deep-dives & alerts",
+  "Priority 24/7 support",
+];
+
+const Premium = () => (
+  <AppShell>
+    <div className="max-w-3xl mx-auto">
+      <div className="surface-dark p-8 md:p-12 text-center relative overflow-hidden">
+        <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-premium/30 blur-3xl" />
+        <div className="relative">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-gold shadow-gold mb-4">
+            <Crown className="h-8 w-8 text-foreground" />
+          </div>
+          <p className="text-xs uppercase tracking-widest text-premium font-bold">Premium</p>
+          <h1 className="font-display text-5xl font-extrabold mt-2">Unlock everything</h1>
+          <p className="text-white/80 mt-2">One-time payment. Lifetime access.</p>
+          <p className="font-display text-6xl font-extrabold mt-6 num-tabular">$200</p>
+          <Button className="mt-6 rounded-xl bg-white text-foreground hover:bg-white/90" size="lg">Upgrade now</Button>
+        </div>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-3 mt-6">
+        {features.map(f => (
+          <div key={f} className="surface-card p-4 flex items-center gap-3">
+            <CheckCircle2 className="h-5 w-5 text-primary" />
+            <span className="text-sm font-semibold">{f}</span>
+          </div>
+        ))}
       </div>
     </div>
-  );
-};
-
+  </AppShell>
+);
 export default Premium;
