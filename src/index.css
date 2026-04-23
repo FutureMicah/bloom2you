@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,43 +6,97 @@
 
 @layer base {
   :root {
-    /* Galactic Wealth Palette - Future 2.0 */
-    --bg-0: 220 25% 3%;  /* #06060a - deep black base */
-    --bg-1: 220 20% 6%;  /* surface layer */
-    --bg-2: 220 15% 8%;  /* elevated surface */
-    
-    --background: 220 25% 3%;
-    --foreground: 216 12% 92%;  /* #E6E7EA */
-    
-    /* Glass & Materials */
-    --surface-glass: 0 0% 100% / 0.03;
-    --glass-blur: 20px;
-    --glass-border: 0 0% 100% / 0.1;
-    
-    /* Accent Colors - Liquid Gold & Neon Emerald */
-    --primary: 168 100% 45%;  /* #00E6C3 - neon emerald start */
-    --primary-variant: 263 100% 64%;  /* #7C46FF - cosmic purple end */
-    --primary-foreground: 220 25% 3%;
-    
-    --secondary: 220 20% 15%;
-    --secondary-foreground: 216 12% 92%;
-    
-    /* Premium Gold */
-    --premium-gold: 45 93% 62%;  /* #F5C542 */
-    --premium-glow: 45 100% 70%;
-    
-    /* Success & Danger with enhanced glow */
-    --success: 151 64% 48%;  /* #26D07B - emerald */
-    --success-glow: 151 100% 60%;
-    --danger: 0 82% 71%;  /* #FF6B6B */
-    --danger-glow: 0 100% 75%;
-    
-    /* Chart colors */
-    --chart-1: 168 100% 45%;
-    --chart-2: 263 100% 64%;
-    --chart-3: 45 93% 62%;
-    --chart-4: 151 64% 48%;
-    --chart-5: 220 100% 60%;
+    /* === BLOOM — Light Luxury Finance Palette === */
+    /* Inspired by Bamboo, Willow, NerdWallet, Webull */
+    --bg-0: 150 30% 96%;            /* mint cream backdrop */
+    --bg-1: 0 0% 100%;              /* card white */
+    --bg-2: 220 25% 98%;            /* elevated surface */
+
+    --background: 150 30% 96%;
+    --foreground: 222 47% 11%;      /* near-black for text */
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 152 76% 40%;
+    --radius: 1.25rem;
+
+    /* Brand: deep emerald (Bamboo green) */
+    --primary: 152 76% 28%;          /* #0F7C46 */
+    --primary-glow: 152 84% 45%;     /* lighter emerald */
+    --primary-variant: 158 64% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --accent: 152 50% 94%;           /* mint chip */
+    --accent-foreground: 152 76% 22%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Surface glass for light theme */
+    --surface-glass: 0 0% 100% / 0.7;
+    --glass-blur: 16px;
+    --glass-border: 220 14% 90% / 0.8;
+
+    /* Premium gold (subtle for light) */
+    --premium-gold: 38 92% 50%;
+    --premium-glow: 45 100% 65%;
+
+    /* Status */
+    --success: 152 76% 36%;
+    --success-glow: 152 84% 50%;
+    --danger: 0 84% 60%;
+    --danger-glow: 0 100% 70%;
+    --warning: 38 92% 50%;
+
+    /* Charts (NerdWallet/Webull palette) */
+    --chart-1: 152 76% 36%;          /* emerald */
+    --chart-2: 217 91% 60%;          /* blue */
+    --chart-3: 38 92% 50%;           /* amber */
+    --chart-4: 280 65% 60%;          /* violet */
+    --chart-5: 0 84% 60%;            /* red */
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(152 76% 28%), hsl(152 84% 45%));
+    --gradient-mint: linear-gradient(135deg, hsl(150 60% 92%), hsl(152 50% 88%));
+    --gradient-dark-card: linear-gradient(135deg, hsl(222 47% 11%), hsl(222 47% 18%));
+    --gradient-gold: linear-gradient(135deg, hsl(38 92% 50%), hsl(45 100% 65%));
+    --gradient-violet: linear-gradient(135deg, hsl(280 65% 60%), hsl(217 91% 60%));
+
+    /* Shadows — soft, layered */
+    --shadow-xs: 0 1px 2px hsl(220 30% 12% / 0.04);
+    --shadow-sm: 0 2px 8px hsl(220 30% 12% / 0.06);
+    --shadow-md: 0 8px 24px hsl(220 30% 12% / 0.08);
+    --shadow-lg: 0 20px 50px hsl(220 30% 12% / 0.12);
+    --shadow-glow: 0 12px 40px hsl(152 76% 36% / 0.25);
+    --shadow-gold: 0 12px 40px hsl(38 92% 50% / 0.25);
+
+    --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dark {
+    /* Optional dark variant kept for components that opt-in */
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --border: 217 33% 20%;
+    --primary: 152 84% 45%;
+    --primary-foreground: 222 47% 11%;
+    --surface-glass: 222 47% 11% / 0.6;
+    --glass-border: 217 33% 25% / 0.6;
   }
 }
 
@@ -52,169 +106,160 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .font-mono, code, pre {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .font-display {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    letter-spacing: -0.03em;
   }
 }
 
 @layer utilities {
-  /* Glass Effects - Future 2.0 */
+  /* === BLOOM Utilities === */
   .glass-panel {
-    background: linear-gradient(135deg, hsl(var(--surface-glass)), hsl(0 0% 100% / 0.05));
+    background: hsl(var(--bg-1) / 0.7);
     backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-sm);
   }
 
   .glass-luxury {
-    background: linear-gradient(135deg, hsl(var(--surface-glass)), hsl(0 0% 100% / 0.05));
-    backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6), inset 0 1px 0 hsl(0 0% 100% / 0.1);
+    background: hsl(var(--bg-1));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-md);
   }
 
-  /* Glow Effects */
+  .surface-card {
+    background: hsl(var(--bg-1));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 300ms var(--transition-smooth), transform 300ms var(--transition-smooth);
+  }
+
+  .surface-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .surface-dark {
+    background: var(--gradient-dark-card);
+    color: hsl(0 0% 100%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .surface-mint {
+    background: var(--gradient-mint);
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border));
+  }
+
   .glow-primary {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.5), 0 0 40px hsl(var(--primary) / 0.2);
+    box-shadow: var(--shadow-glow);
   }
 
   .glow-premium {
-    box-shadow: 0 0 40px hsl(var(--premium-gold) / 0.3);
-    animation: pulse-glow 3s ease-in-out infinite;
+    box-shadow: var(--shadow-gold);
   }
 
-  /* Gradient Text */
   .gradient-text {
-    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-variant)));
+    background: var(--gradient-hero);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .gradient-premium-text {
-    background: linear-gradient(90deg, hsl(var(--premium-gold)), hsl(var(--premium-glow)));
+    background: var(--gradient-gold);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  /* Hover Effects */
   .hover-lift {
-    transition: transform 240ms cubic-bezier(0.25, 0.8, 0.25, 1), 
-                box-shadow 240ms cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: transform 280ms var(--transition-smooth), box-shadow 280ms var(--transition-smooth);
+  }
+  .hover-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: .375rem;
+    padding: .25rem .625rem; border-radius: 9999px;
+    font-size: .75rem; font-weight: 600;
+  }
+  .pill-success { background: hsl(152 60% 94%); color: hsl(152 76% 28%); }
+  .pill-danger  { background: hsl(0 84% 96%); color: hsl(0 70% 45%); }
+  .pill-warn    { background: hsl(38 92% 94%); color: hsl(38 92% 35%); }
+  .pill-info    { background: hsl(217 91% 95%); color: hsl(217 91% 45%); }
+
+  .ring-soft {
+    box-shadow: 0 0 0 6px hsl(var(--primary) / 0.08);
   }
 
-  .hover-lift:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 8px 32px hsl(220 25% 3% / 0.6), 0 12px 48px hsl(220 25% 3% / 0.8);
-  }
+  .num-tabular { font-variant-numeric: tabular-nums; }
 
-  /* Animations */
+  /* Animations preserved */
   .breathing {
     animation: breathe 4s ease-in-out infinite;
   }
-
-  .icon-breathe {
-    animation: icon-pulse 3s ease-in-out infinite;
-  }
-
-  .pulse-heartbeat {
-    animation: heartbeat 2s ease-in-out infinite;
-  }
-
+  .icon-breathe { animation: icon-pulse 3s ease-in-out infinite; }
+  .pulse-heartbeat { animation: heartbeat 2s ease-in-out infinite; }
   @keyframes breathe {
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.02); opacity: 0.9; }
   }
-
-  @keyframes icon-pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-
-  @keyframes heartbeat {
-    0%, 100% { transform: scale(1); }
-    25% { transform: scale(1.03); }
-    50% { transform: scale(1); }
-  }
-
+  @keyframes icon-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.02); } 50% { transform: scale(1); } }
   @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px hsl(var(--premium-gold) / 0.3); }
-    50% { box-shadow: 0 0 40px hsl(var(--premium-gold) / 0.6), 0 0 60px hsl(var(--premium-gold) / 0.3); }
+    0%,100% { box-shadow: 0 0 20px hsl(var(--premium-gold) / 0.3); }
+    50% { box-shadow: 0 0 40px hsl(var(--premium-gold) / 0.5); }
   }
-
-  /* Shimmer Effect */
-  .shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-
+  .shimmer { position: relative; overflow: hidden; }
   .shimmer::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.1), transparent);
-    animation: shimmer 3s infinite;
+    content: ''; position: absolute; inset: 0; left: -100%;
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.5), transparent);
+    animation: shimmer 2.5s infinite;
   }
-
   @keyframes shimmer {
     to { left: 100%; }
   }
-
-  /* Particle Field */
-  .particle-field {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background: radial-gradient(ellipse at center, hsl(263 100% 64% / 0.05), transparent 70%);
-  }
-
-  /* Gradient Backgrounds */
-  .gradient-dark {
-    background: linear-gradient(180deg, hsl(220 25% 3%), hsl(220 30% 8%));
-  }
-
-  /* Quantum ripple effect */
-  .quantum-ripple {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .quantum-ripple::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at center, hsl(var(--primary) / 0.3), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .quantum-ripple:hover::after {
-    opacity: 1;
-    animation: ripple-expand 0.6s ease-out;
-  }
-
-  @keyframes ripple-expand {
-    from { transform: scale(0); opacity: 1; }
-    to { transform: scale(2); opacity: 0; }
-  }
-
-  /* Loading skeleton pulse */
+  .particle-field { display: none; }
+  .gradient-dark { background: var(--gradient-dark-card); color: white; }
+  .quantum-ripple { position: relative; overflow: hidden; }
   .skeleton-pulse {
-    background: linear-gradient(90deg, 
-      hsl(var(--surface-glass)) 0%, 
-      hsl(0 0% 100% / 0.08) 50%, 
-      hsl(var(--surface-glass)) 100%
-    );
+    background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--muted) / 0.6) 50%, hsl(var(--muted)) 100%);
     background-size: 200% 100%;
     animation: skeleton-wave 1.5s ease-in-out infinite;
   }
-
   @keyframes skeleton-wave {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
+  }
+
+  /* Marquee for ticker */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee { animation: marquee 40s linear infinite; }
+
+  /* Sparkline grid look */
+  .grid-bg {
+    background-image:
+      linear-gradient(hsl(var(--border)) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
   }
 }

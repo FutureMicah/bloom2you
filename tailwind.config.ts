@@ -22,6 +22,8 @@ export default {
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
+          glow: "hsl(var(--primary-glow))",
+          variant: "hsl(var(--primary-variant))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -69,6 +71,33 @@ export default {
           DEFAULT: "hsl(var(--danger))",
           glow: "hsl(var(--danger-glow))",
         },
+        warning: "hsl(var(--warning))",
+        chart: {
+          1: "hsl(var(--chart-1))",
+          2: "hsl(var(--chart-2))",
+          3: "hsl(var(--chart-3))",
+          4: "hsl(var(--chart-4))",
+          5: "hsl(var(--chart-5))",
+        },
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
+      backgroundImage: {
+        'gradient-hero': 'var(--gradient-hero)',
+        'gradient-mint': 'var(--gradient-mint)',
+        'gradient-dark-card': 'var(--gradient-dark-card)',
+        'gradient-gold': 'var(--gradient-gold)',
+        'gradient-violet': 'var(--gradient-violet)',
+      },
+      boxShadow: {
+        xs: 'var(--shadow-xs)',
+        soft: 'var(--shadow-sm)',
+        elevated: 'var(--shadow-md)',
+        floating: 'var(--shadow-lg)',
+        glow: 'var(--shadow-glow)',
       },
       borderRadius: {
         lg: "var(--radius)",

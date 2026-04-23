@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          badge_key: string
+          badge_name: string
+          description: string | null
+          earned_at: string | null
+          id: string
+          user_id: string
+          xp: number | null
+        }
+        Insert: {
+          badge_key: string
+          badge_name: string
+          description?: string | null
+          earned_at?: string | null
+          id?: string
+          user_id: string
+          xp?: number | null
+        }
+        Update: {
+          badge_key?: string
+          badge_name?: string
+          description?: string | null
+          earned_at?: string | null
+          id?: string
+          user_id?: string
+          xp?: number | null
+        }
+        Relationships: []
+      }
       admin_ui_settings: {
         Row: {
           id: string
@@ -114,6 +144,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      goals: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          current_amount: number | null
+          icon: string | null
+          id: string
+          target_amount: number
+          target_date: string | null
+          title: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          current_amount?: number | null
+          icon?: string | null
+          id?: string
+          target_amount: number
+          target_date?: string | null
+          title: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          current_amount?: number | null
+          icon?: string | null
+          id?: string
+          target_amount?: number
+          target_date?: string | null
+          title?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       investment_plans: {
         Row: {
@@ -305,6 +374,42 @@ export type Database = {
           },
         ]
       }
+      learning_articles: {
+        Row: {
+          category: string | null
+          content: string | null
+          cover_emoji: string | null
+          created_at: string | null
+          excerpt: string | null
+          id: string
+          is_published: boolean | null
+          read_time: number | null
+          title: string
+        }
+        Insert: {
+          category?: string | null
+          content?: string | null
+          cover_emoji?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean | null
+          read_time?: number | null
+          title: string
+        }
+        Update: {
+          category?: string | null
+          content?: string | null
+          cover_emoji?: string | null
+          created_at?: string | null
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean | null
+          read_time?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
       ncf_action_logs: {
         Row: {
           action_key: string | null
@@ -332,6 +437,39 @@ export type Database = {
           new_value?: string | null
           note?: string | null
           old_value?: string | null
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          link: string | null
+          message: string | null
+          read: boolean | null
+          title: string
+          type: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          link?: string | null
+          message?: string | null
+          read?: boolean | null
+          title: string
+          type?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          link?: string | null
+          message?: string | null
+          read?: boolean | null
+          title?: string
+          type?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -412,6 +550,36 @@ export type Database = {
           status?: boolean | null
           updated_at?: string | null
           wallet_address?: string | null
+        }
+        Relationships: []
+      }
+      portfolio_snapshots: {
+        Row: {
+          balance: number
+          created_at: string | null
+          id: string
+          invested: number | null
+          profit: number | null
+          snapshot_date: string | null
+          user_id: string
+        }
+        Insert: {
+          balance: number
+          created_at?: string | null
+          id?: string
+          invested?: number | null
+          profit?: number | null
+          snapshot_date?: string | null
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string | null
+          id?: string
+          invested?: number | null
+          profit?: number | null
+          snapshot_date?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -861,6 +1029,30 @@ export type Database = {
           created_at?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      watchlist: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string | null
+          symbol: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          symbol: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          symbol?: string
           user_id?: string
         }
         Relationships: []

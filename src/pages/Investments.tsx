@@ -1,51 +1,55 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import AppShell from "@/components/bloom/AppShell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { TrendingUp, Sparkles, CheckCircle2 } from "lucide-react";
+import { fmtUSD } from "@/lib/format";
+import { useToast } from "@/hooks/use-toast";
+
+interface Plan { id: string; name: string; min_amount: number; max_amount: number; roi_percent: number; duration_days: number; status: boolean | null; }
 
 const Investments = () => {
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const { toast } = useToast();
+  useEffect(() => {
+    supabase.from("investment_plans").select("*").eq("status", true).then(({ data }) => setPlans((data as Plan[]) || []));
+  }, []);
+
+  const invest = async (plan: Plan) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("investments").insert({ user_id: user.id, plan_id: plan.id, amount: plan.min_amount, status: "active" });
+    if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
+    else toast({ title: "Investment created", description: `${plan.name} started for ${fmtUSD(plan.min_amount)}` });
+  };
+
   return (
-    <div className="min-h-screen gradient-dark p-8">
-      <div className="container mx-auto max-w-6xl">
-        <Link to="/dashboard">
-          <Button variant="ghost" className="mb-6"><ArrowLeft className="w-4 h-4 mr-2" />Back to Dashboard</Button>
-        </Link>
-        <h1 className="text-4xl font-bold mb-8">Investment Plans</h1>
-        <div className="grid md:grid-cols-3 gap-6">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Bronze Plan</CardTitle>
-              <CardDescription>$100 - $999</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-primary mb-4">5% ROI</p>
-              <p className="text-muted-foreground">7 days duration</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Silver Plan</CardTitle>
-              <CardDescription>$1,000 - $4,999</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-primary mb-4">7.5% ROI</p>
-              <p className="text-muted-foreground">14 days duration</p>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle>Gold Plan</CardTitle>
-              <CardDescription>$5,000 - $100,000</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold text-primary mb-4">10% ROI</p>
-              <p className="text-muted-foreground">30 days duration</p>
-            </CardContent>
-          </Card>
-        </div>
+    <AppShell>
+      <div className="mb-8">
+        <p className="text-xs uppercase tracking-widest text-primary font-bold">Invest</p>
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-1">Pick a growth plan</h1>
+        <p className="text-sm text-muted-foreground mt-1">Earn predictable returns. Start with as little as $100.</p>
       </div>
-    </div>
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {plans.map((p, i) => (
+          <div key={p.id} className={`surface-card p-6 hover-lift ${i === 1 ? "border-2 border-foreground" : ""}`}>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-hero text-primary-foreground"><TrendingUp className="h-5 w-5" /></div>
+              <h3 className="font-bold text-lg">{p.name}</h3>
+            </div>
+            <p className="font-display text-4xl font-extrabold num-tabular text-primary">{p.roi_percent}%</p>
+            <p className="text-xs text-muted-foreground">ROI · {p.duration_days} days</p>
+            <ul className="mt-4 space-y-1.5 text-sm">
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Min {fmtUSD(p.min_amount)}</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Max {fmtUSD(p.max_amount)}</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Daily compound</li>
+            </ul>
+            <Button onClick={() => invest(p)} className="w-full mt-5 rounded-xl bg-foreground text-background hover:bg-foreground/90">Invest now</Button>
+          </div>
+        ))}
+        {plans.length === 0 && <p className="text-muted-foreground col-span-full text-center py-10">No plans yet. Check back soon.</p>}
+      </div>
+    </AppShell>
   );
 };
-
 export default Investments;
