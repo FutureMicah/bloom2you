@@ -59,7 +59,8 @@ const Auth = () => {
           title: "Welcome back!",
           description: "Successfully signed in.",
         });
-        navigate("/dashboard");
+        // Don't manually navigate — the App's onAuthStateChange listener
+        // will update `session` and the /auth route will redirect to /dashboard.
       } else {
         const { error } = await supabase.auth.signUp({
           email,
