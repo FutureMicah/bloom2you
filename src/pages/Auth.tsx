@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
 
@@ -22,12 +22,94 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [readyTimeout, setReadyTimeout] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [debugLogs, setDebugLogs] = useState<string[]>([]);
+  const [showDebug, setShowDebug] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const startedAt = useRef<number>(Date.now());
+
+  const log = (msg: string) => {
+    const t = Date.now() - startedAt.current;
+    const line = `[${t}ms] ${msg}`;
+    // eslint-disable-next-line no-console
+    console.log("[auth]", line);
+    setDebugLogs((prev) => [...prev.slice(-40), line]);
+  };
+
+  // Session readiness + redirect-when-confirmed
+  useEffect(() => {
+    let cancelled = false;
+    log("mount: subscribing to onAuthStateChange");
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      log(`event=${event} session=${session ? "present" : "null"}`);
+      if (cancelled) return;
+      setAuthReady(true);
+      if (session) {
+        setStatusMsg("Signed in. Redirecting…");
+        navigate("/dashboard", { replace: true });
+      }
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (cancelled) return;
+      log(`getSession resolved session=${session ? "present" : "null"}`);
+      setAuthReady(true);
+      if (session) {
+        setStatusMsg("Signed in. Redirecting…");
+        navigate("/dashboard", { replace: true });
+      }
+    }).catch((e) => {
+      log(`getSession error: ${e?.message || e}`);
+      setAuthReady(true);
+      setErrorMsg("Couldn't reach the auth service. Please retry.");
+    });
+
+    // Readiness timeout fallback
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      setAuthReady((ready) => {
+        if (!ready) {
+          log("readiness timeout fired (5s)");
+          setReadyTimeout(true);
+          setErrorMsg("Auth is taking longer than expected.");
+        }
+        return true;
+      });
+    }, 5000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const retryReady = () => {
+    log("user requested retry");
+    setReadyTimeout(false);
+    setErrorMsg("");
+    setAuthReady(false);
+    startedAt.current = Date.now();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      log(`retry getSession session=${session ? "present" : "null"}`);
+      setAuthReady(true);
+      if (session) navigate("/dashboard", { replace: true });
+    });
+  };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
+    setErrorMsg("");
+    setStatusMsg(isLogin ? "Signing you in…" : "Creating your account…");
+    log(`submit: ${isLogin ? "signIn" : "signUp"} email=${email}`);
 
     try {
       // Validate inputs
@@ -38,11 +120,10 @@ const Auth = () => {
       });
 
       if (!validation.success) {
-        toast({
-          title: "Validation Error",
-          description: validation.error.errors[0].message,
-          variant: "destructive",
-        });
+        const msg = validation.error.errors[0].message;
+        setErrorMsg(msg);
+        setStatusMsg("");
+        toast({ title: "Validation Error", description: msg, variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -55,12 +136,10 @@ const Auth = () => {
 
         if (error) throw error;
 
-        toast({
-          title: "Welcome back!",
-          description: "Successfully signed in.",
-        });
-        // Don't manually navigate — the App's onAuthStateChange listener
-        // will update `session` and the /auth route will redirect to /dashboard.
+        log("signIn success — waiting for SIGNED_IN event to redirect");
+        setStatusMsg("Signed in. Redirecting…");
+        toast({ title: "Welcome back!", description: "Successfully signed in." });
+        // Route guard / auth listener will redirect once session is confirmed.
       } else {
         const { error } = await supabase.auth.signUp({
           email,
@@ -75,18 +154,17 @@ const Auth = () => {
 
         if (error) throw error;
 
-        toast({
-          title: "Account created!",
-          description: "Welcome to Future 2.0. You can now sign in.",
-        });
+        log("signUp success");
+        setStatusMsg("Account created. You can sign in now.");
+        toast({ title: "Account created!", description: "Welcome to Bloom. You can now sign in." });
         setIsLogin(true);
       }
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "An error occurred",
-        variant: "destructive",
-      });
+      const msg = error?.message || "An error occurred";
+      log(`error: ${msg}`);
+      setErrorMsg(msg);
+      setStatusMsg("");
+      toast({ title: "Error", description: msg, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -94,7 +172,11 @@ const Auth = () => {
 
   const handleGoogleLogin = async () => {
     try {
+      if (loading) return;
       setLoading(true);
+      setErrorMsg("");
+      setStatusMsg("Redirecting to Google…");
+      log("submit: google oauth");
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -104,11 +186,11 @@ const Auth = () => {
 
       if (error) throw error;
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to sign in with Google",
-        variant: "destructive",
-      });
+      const msg = error?.message || "Failed to sign in with Google";
+      log(`google error: ${msg}`);
+      setErrorMsg(msg);
+      setStatusMsg("");
+      toast({ title: "Error", description: msg, variant: "destructive" });
       setLoading(false);
     }
   };
@@ -132,6 +214,49 @@ const Auth = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Live region for status / errors (screen-reader friendly) */}
+          <div aria-live="polite" aria-atomic="true" className="sr-only">
+            {statusMsg || errorMsg}
+          </div>
+
+          {!authReady && !readyTimeout && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-4 flex items-center gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-sm text-muted-foreground"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Preparing secure session…
+            </div>
+          )}
+
+          {readyTimeout && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm"
+            >
+              <AlertCircle className="h-4 w-4 mt-0.5 text-destructive" />
+              <div className="flex-1">
+                <p className="font-medium">Auth is taking longer than expected.</p>
+                <button onClick={retryReady} className="mt-1 text-primary hover:underline">Retry</button>
+              </div>
+            </div>
+          )}
+
+          {errorMsg && !readyTimeout && (
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+              <AlertCircle className="h-4 w-4 mt-0.5 text-destructive" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {statusMsg && !errorMsg && (
+            <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 text-primary" />}
+              <span>{statusMsg}</span>
+            </div>
+          )}
+
           <form onSubmit={handleAuth} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
@@ -143,6 +268,7 @@ const Auth = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required={!isLogin}
+                  disabled={loading}
                   className="bg-background border-border"
                 />
               </div>
@@ -157,6 +283,7 @@ const Auth = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={loading}
                 className="bg-background border-border"
               />
             </div>
@@ -170,6 +297,7 @@ const Auth = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                disabled={loading}
                 className="bg-background border-border"
               />
             </div>
@@ -177,9 +305,15 @@ const Auth = () => {
             <Button
               type="submit"
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-              disabled={loading}
+              disabled={loading || !authReady}
+              aria-busy={loading}
             >
-              {loading ? "Loading..." : isLogin ? "Sign In" : "Sign Up"}
+              {loading ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {isLogin ? "Signing in…" : "Creating account…"}
+                </span>
+              ) : isLogin ? "Sign In" : "Sign Up"}
             </Button>
           </form>
 
@@ -197,7 +331,8 @@ const Auth = () => {
             variant="outline"
             className="w-full bg-background border-border hover:bg-background/80"
             onClick={handleGoogleLogin}
-            disabled={loading}
+            disabled={loading || !authReady}
+            aria-busy={loading}
           >
             <FcGoogle className="w-5 h-5 mr-2" />
             Google
@@ -205,11 +340,29 @@ const Auth = () => {
 
           <div className="mt-6 text-center">
             <button
+              type="button"
               onClick={() => setIsLogin(!isLogin)}
+              disabled={loading}
               className="text-primary hover:underline text-sm"
             >
               {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
             </button>
+          </div>
+
+          {/* Debug panel (dev aid) */}
+          <div className="mt-6 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={() => setShowDebug((s) => !s)}
+              className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
+            >
+              {showDebug ? "Hide" : "Show"} auth debug
+            </button>
+            {showDebug && (
+              <pre className="mt-2 max-h-40 overflow-auto rounded bg-background/60 p-2 text-[10px] leading-relaxed text-muted-foreground">
+{debugLogs.length ? debugLogs.join("\n") : "(no events yet)"}
+              </pre>
+            )}
           </div>
         </CardContent>
       </Card>

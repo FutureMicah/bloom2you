@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TrendingUp, Sparkles, CheckCircle2 } from "lucide-react";
 import { fmtUSD } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
+import RealEstate from "@/components/investments/RealEstate";
 
 interface Plan { id: string; name: string; min_amount: number; max_amount: number; roi_percent: number; duration_days: number; status: boolean | null; }
 
@@ -49,6 +50,8 @@ const Investments = () => {
         ))}
         {plans.length === 0 && <p className="text-muted-foreground col-span-full text-center py-10">No plans yet. Check back soon.</p>}
       </div>
+
+      <RealEstate />
     </AppShell>
   );
 };
