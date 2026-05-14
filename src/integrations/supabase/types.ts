@@ -68,6 +68,42 @@ export type Database = {
         }
         Relationships: []
       }
+      assets: {
+        Row: {
+          coingecko_id: string
+          created_at: string | null
+          decimals: number
+          is_active: boolean
+          logo_url: string | null
+          name: string
+          network: string | null
+          rank: number | null
+          symbol: string
+        }
+        Insert: {
+          coingecko_id: string
+          created_at?: string | null
+          decimals?: number
+          is_active?: boolean
+          logo_url?: string | null
+          name: string
+          network?: string | null
+          rank?: number | null
+          symbol: string
+        }
+        Update: {
+          coingecko_id?: string
+          created_at?: string | null
+          decimals?: number
+          is_active?: boolean
+          logo_url?: string | null
+          name?: string
+          network?: string | null
+          rank?: number | null
+          symbol?: string
+        }
+        Relationships: []
+      }
       cms_pages: {
         Row: {
           body: string | null
@@ -473,6 +509,57 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          amount: number
+          avg_fill_price: number | null
+          base_symbol: string
+          created_at: string | null
+          filled: number
+          id: string
+          order_type: string
+          pair: string
+          price: number | null
+          quote_symbol: string
+          side: string
+          status: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          avg_fill_price?: number | null
+          base_symbol: string
+          created_at?: string | null
+          filled?: number
+          id?: string
+          order_type: string
+          pair: string
+          price?: number | null
+          quote_symbol: string
+          side: string
+          status?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          avg_fill_price?: number | null
+          base_symbol?: string
+          created_at?: string | null
+          filled?: number
+          id?: string
+          order_type?: string
+          pair?: string
+          price?: number | null
+          quote_symbol?: string
+          side?: string
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       p2p_orders: {
         Row: {
           amount: number
@@ -657,6 +744,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      price_alerts: {
+        Row: {
+          created_at: string | null
+          direction: string
+          id: string
+          symbol: string
+          target_price: number
+          triggered: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          direction: string
+          id?: string
+          symbol: string
+          target_price: number
+          triggered?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          direction?: string
+          id?: string
+          symbol?: string
+          target_price?: number
+          triggered?: boolean
+          user_id?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -851,6 +968,42 @@ export type Database = {
           },
         ]
       }
+      swaps: {
+        Row: {
+          created_at: string | null
+          fee: number
+          from_amount: number
+          from_asset: string
+          id: string
+          rate: number
+          to_amount: number
+          to_asset: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          fee?: number
+          from_amount: number
+          from_asset: string
+          id?: string
+          rate: number
+          to_amount: number
+          to_asset: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          fee?: number
+          from_amount?: number
+          from_asset?: string
+          id?: string
+          rate?: number
+          to_amount?: number
+          to_asset?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tokens: {
         Row: {
           confirmations_required: number | null
@@ -910,6 +1063,53 @@ export type Database = {
           withdraw_fee_type?: string | null
         }
         Relationships: []
+      }
+      trades: {
+        Row: {
+          amount: number
+          executed_at: string | null
+          fee: number
+          fee_asset: string | null
+          id: string
+          order_id: string | null
+          pair: string
+          price: number
+          side: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          executed_at?: string | null
+          fee?: number
+          fee_asset?: string | null
+          id?: string
+          order_id?: string | null
+          pair: string
+          price: number
+          side: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          executed_at?: string | null
+          fee?: number
+          fee_asset?: string | null
+          id?: string
+          order_id?: string | null
+          pair?: string
+          price?: number
+          side?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trades_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       trading_pairs: {
         Row: {
@@ -1032,6 +1232,76 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      wallet_addresses: {
+        Row: {
+          address: string
+          asset_symbol: string
+          created_at: string | null
+          id: string
+          network: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          asset_symbol: string
+          created_at?: string | null
+          id?: string
+          network?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          asset_symbol?: string
+          created_at?: string | null
+          id?: string
+          network?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_addresses_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
+      }
+      wallet_balances: {
+        Row: {
+          asset_symbol: string
+          available: number
+          id: string
+          locked: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          asset_symbol: string
+          available?: number
+          id?: string
+          locked?: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          asset_symbol?: string
+          available?: number
+          id?: string
+          locked?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_balances_asset_symbol_fkey"
+            columns: ["asset_symbol"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
       }
       watchlist: {
         Row: {

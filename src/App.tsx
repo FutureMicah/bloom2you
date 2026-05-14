@@ -9,12 +9,18 @@ import { Session } from "@supabase/supabase-js";
 import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
+import Wallet from "./pages/Wallet";
+import Markets from "./pages/Markets";
+import AssetDetail from "./pages/AssetDetail";
+import Trade from "./pages/Trade";
+import Swap from "./pages/Swap";
+import Send from "./pages/Send";
+import Receive from "./pages/Receive";
+import History from "./pages/History";
+import Alerts from "./pages/Alerts";
 import AdminPanel from "./pages/AdminPanel";
-import Investments from "./pages/Investments";
 import Deposits from "./pages/Deposits";
 import Withdrawals from "./pages/Withdrawals";
-import Premium from "./pages/Premium";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -57,41 +63,23 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route
-              path="/auth"
-              element={session ? <Navigate to="/dashboard" /> : <Auth />}
-            />
-            <Route
-              path="/dashboard"
-              element={session ? <Dashboard /> : <Navigate to="/auth" />}
-            />
+            <Route path="/auth" element={session ? <Navigate to="/wallet" /> : <Auth />} />
+            <Route path="/wallet" element={session ? <Wallet /> : <Navigate to="/auth" />} />
+            <Route path="/dashboard" element={<Navigate to="/wallet" />} />
+            <Route path="/markets" element={session ? <Markets /> : <Navigate to="/auth" />} />
+            <Route path="/asset/:symbol" element={session ? <AssetDetail /> : <Navigate to="/auth" />} />
+            <Route path="/trade" element={session ? <Trade /> : <Navigate to="/auth" />} />
+            <Route path="/trade/:pair" element={session ? <Trade /> : <Navigate to="/auth" />} />
+            <Route path="/swap" element={session ? <Swap /> : <Navigate to="/auth" />} />
+            <Route path="/send" element={session ? <Send /> : <Navigate to="/auth" />} />
+            <Route path="/receive" element={session ? <Receive /> : <Navigate to="/auth" />} />
+            <Route path="/history" element={session ? <History /> : <Navigate to="/auth" />} />
+            <Route path="/alerts" element={session ? <Alerts /> : <Navigate to="/auth" />} />
+            <Route path="/deposits" element={session ? <Deposits /> : <Navigate to="/auth" />} />
+            <Route path="/withdrawals" element={session ? <Withdrawals /> : <Navigate to="/auth" />} />
             <Route
               path="/admin"
-              element={
-                session ? (
-                  <ProtectedAdminRoute>
-                    <AdminPanel />
-                  </ProtectedAdminRoute>
-                ) : (
-                  <Navigate to="/auth" />
-                )
-              }
-            />
-            <Route
-              path="/investments"
-              element={session ? <Investments /> : <Navigate to="/auth" />}
-            />
-            <Route
-              path="/deposits"
-              element={session ? <Deposits /> : <Navigate to="/auth" />}
-            />
-            <Route
-              path="/withdrawals"
-              element={session ? <Withdrawals /> : <Navigate to="/auth" />}
-            />
-            <Route
-              path="/premium"
-              element={session ? <Premium /> : <Navigate to="/auth" />}
+              element={session ? (<ProtectedAdminRoute><AdminPanel /></ProtectedAdminRoute>) : (<Navigate to="/auth" />)}
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
