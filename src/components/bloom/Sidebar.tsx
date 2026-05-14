@@ -81,14 +81,11 @@ export default function Sidebar({ isAdmin }: { isAdmin?: boolean }) {
           </div>
         )}
       </nav>
-      <div className="rounded-2xl bg-gradient-hero p-4 text-primary-foreground shadow-glow">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Crown className="h-4 w-4 text-premium" />
-          <p className="text-xs font-bold uppercase tracking-wider">Go Premium</p>
-        </div>
-        <p className="text-xs opacity-90 mb-3 leading-relaxed">Unlock pro charts, multi-wallets and priority support.</p>
-        <a href="/premium" className="inline-flex items-center text-xs font-bold bg-white/15 hover:bg-white/25 transition-colors rounded-lg px-3 py-1.5">
-          Upgrade →
+      <div className="rounded-2xl bg-foreground p-4 text-background">
+        <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Need help?</p>
+        <p className="text-sm font-medium leading-snug mb-3">24/7 trade & wallet support, anywhere you are.</p>
+        <a href="mailto:support@future2.online" className="inline-flex items-center text-xs font-bold bg-background/10 hover:bg-background/20 transition-colors rounded-lg px-3 py-1.5">
+          Contact us →
         </a>
       </div>
     </aside>
