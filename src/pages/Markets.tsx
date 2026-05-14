@@ -1,78 +1,82 @@
+import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import AppShell from "@/components/bloom/AppShell";
-import MarketTicker from "@/components/dashboard/MarketTicker";
-import PortfolioChart from "@/components/dashboard/PortfolioChart";
+import { useAssets, useMarkets } from "@/lib/marketData";
+import { fmtUSD, fmtPct, fmtCompact } from "@/lib/format";
 import Sparkline from "@/components/dashboard/Sparkline";
-import { TrendingDown, TrendingUp, Star } from "lucide-react";
-import { fmtUSD, fmtPct } from "@/lib/format";
-import { useEffect, useState } from "react";
+import { Search, TrendingDown, TrendingUp } from "lucide-react";
 
-const seed = [
-  { sym: "BTC", name: "Bitcoin", price: 67432, change: 2.1 },
-  { sym: "ETH", name: "Ethereum", price: 3421, change: 1.4 },
-  { sym: "SOL", name: "Solana", price: 178.9, change: 5.6 },
-  { sym: "BNB", name: "BNB", price: 612, change: -0.8 },
-  { sym: "ADA", name: "Cardano", price: 0.59, change: 3.2 },
-  { sym: "XRP", name: "XRP", price: 0.61, change: -1.1 },
-  { sym: "AVAX", name: "Avalanche", price: 38.4, change: 2.9 },
-  { sym: "DOT", name: "Polkadot", price: 7.21, change: -2.3 },
-  { sym: "LINK", name: "Chainlink", price: 17.8, change: 4.5 },
-  { sym: "MATIC", name: "Polygon", price: 0.84, change: 1.8 },
-];
+export default function Markets() {
+  const { data: assets = [] } = useAssets();
+  const ids = assets.map((a) => a.coingecko_id);
+  const { data: markets = [], isLoading } = useMarkets(ids);
+  const [q, setQ] = useState("");
 
-const Markets = () => {
-  const [rows, setRows] = useState(seed);
-  useEffect(() => {
-    const t = setInterval(() => setRows(r => r.map(a => ({ ...a, price: a.price * (1 + (Math.random() - 0.5) * 0.005), change: a.change + (Math.random() - 0.5) * 0.3 }))), 2000);
-    return () => clearInterval(t);
-  }, []);
+  const rows = useMemo(() => {
+    const map = new Map(markets.map((m) => [m.id, m]));
+    return assets
+      .map((a) => ({ a, m: map.get(a.coingecko_id) }))
+      .filter(({ a }) => !q || a.symbol.toLowerCase().includes(q.toLowerCase()) || a.name.toLowerCase().includes(q.toLowerCase()));
+  }, [assets, markets, q]);
+
   return (
     <AppShell>
-      <MarketTicker />
-      <div className="my-6">
-        <p className="text-xs uppercase tracking-widest text-primary font-bold">Markets</p>
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-1">Live crypto markets</h1>
-      </div>
-      <div className="surface-card p-6 mb-6">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Bitcoin · 24h</p>
-        <PortfolioChart height={260} />
-      </div>
-      <div className="surface-card overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
-            <tr>
-              <th className="text-left px-5 py-3 font-semibold">#</th>
-              <th className="text-left px-5 py-3 font-semibold">Asset</th>
-              <th className="text-right px-5 py-3 font-semibold">Price</th>
-              <th className="text-right px-5 py-3 font-semibold">24h</th>
-              <th className="text-right px-5 py-3 font-semibold hidden md:table-cell">7d</th>
-              <th className="px-5 py-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((a, i) => {
-              const spark = Array.from({ length: 12 }, () => Math.random() * 100);
+      <div className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight">Markets</h1>
+            <p className="text-sm text-muted-foreground mt-1">Live prices for {assets.length} crypto assets</p>
+          </div>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search Bitcoin, ETH, SOL…"
+            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-card shadow-sm border border-border focus:ring-2 focus:ring-primary/30 outline-none text-sm"
+          />
+        </div>
+        <div className="rounded-3xl bg-card shadow-md overflow-hidden">
+          <div className="hidden sm:grid grid-cols-[1fr_120px_120px_140px_140px] gap-3 px-5 py-3 text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border">
+            <span>Asset</span>
+            <span className="text-right">Price</span>
+            <span className="text-right">24h</span>
+            <span className="text-right">Mkt Cap</span>
+            <span className="text-right">Last 7d</span>
+          </div>
+          <ul className="divide-y divide-border/50">
+            {isLoading && <li className="p-8 text-center text-sm text-muted-foreground">Loading markets…</li>}
+            {rows.map(({ a, m }) => {
+              const ch = m?.price_change_percentage_24h_in_currency || 0;
+              const up = ch >= 0;
               return (
-                <tr key={a.sym} className="border-t border-border hover:bg-muted/30 transition-colors">
-                  <td className="px-5 py-4 text-muted-foreground">{i + 1}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-hero text-primary-foreground font-bold text-xs">{a.sym.slice(0,2)}</div>
-                      <div><p className="font-semibold">{a.name}</p><p className="text-xs text-muted-foreground">{a.sym}</p></div>
+                <li key={a.symbol}>
+                  <Link to={`/asset/${a.symbol}`} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_120px_120px_140px_140px] gap-3 items-center px-5 py-3.5 hover:bg-muted/30 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {a.logo_url ? <img src={a.logo_url} alt="" className="h-9 w-9 rounded-full bg-muted" loading="lazy" /> : <div className="h-9 w-9 rounded-full bg-muted" />}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm truncate">{a.name}</p>
+                        <p className="text-[11px] text-muted-foreground uppercase">{a.symbol}</p>
+                      </div>
                     </div>
-                  </td>
-                  <td className="px-5 py-4 text-right num-tabular font-semibold">{fmtUSD(a.price, { maximumFractionDigits: a.price > 100 ? 2 : 4 })}</td>
-                  <td className={`px-5 py-4 text-right num-tabular font-bold ${a.change >= 0 ? "text-success" : "text-danger"}`}>
-                    <span className="inline-flex items-center gap-1">{a.change >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{fmtPct(a.change)}</span>
-                  </td>
-                  <td className="px-5 py-4 hidden md:table-cell"><div className="flex justify-end"><Sparkline data={spark} color={a.change >= 0 ? "hsl(var(--primary))" : "hsl(var(--danger))"} /></div></td>
-                  <td className="px-5 py-4 text-right"><button className="grid h-8 w-8 place-items-center rounded-lg hover:bg-accent text-muted-foreground"><Star className="h-4 w-4" /></button></td>
-                </tr>
+                    <span className="text-right font-bold num-tabular text-sm sm:hidden">{m ? fmtUSD(m.current_price) : "—"}</span>
+                    <span className="hidden sm:block text-right font-bold num-tabular text-sm">{m ? fmtUSD(m.current_price) : "—"}</span>
+                    <span className={`hidden sm:inline-flex justify-end items-center gap-1 font-semibold text-sm num-tabular ${up ? "text-success" : "text-danger"}`}>
+                      {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                      {fmtPct(ch)}
+                    </span>
+                    <span className="hidden sm:block text-right num-tabular text-sm text-muted-foreground">{m ? fmtCompact(m.market_cap) : "—"}</span>
+                    <span className="hidden sm:flex justify-end">
+                      {m?.sparkline_in_7d?.price && <Sparkline data={m.sparkline_in_7d.price.slice(-30)} color={up ? "hsl(var(--success))" : "hsl(var(--danger))"} />}
+                    </span>
+                  </Link>
+                </li>
               );
             })}
-          </tbody>
-        </table>
+          </ul>
+        </div>
       </div>
     </AppShell>
   );
-};
-export default Markets;
+}
