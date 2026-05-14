@@ -1,45 +1,35 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
-  TrendingUp,
+  Wallet,
+  LineChart,
+  CandlestickChart,
+  ArrowLeftRight,
   ArrowDownToLine,
   ArrowUpFromLine,
-  LineChart,
-  Sparkles,
-  Target,
-  BookOpen,
-  Trophy,
-  Crown,
-  Settings,
+  History,
   Bell,
+  Settings,
 } from "lucide-react";
 import Logo from "./Logo";
 import { motion } from "framer-motion";
 
 const sections = [
   {
-    label: "Main",
+    label: "Trade",
     items: [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Overview" },
+      { to: "/wallet", icon: Wallet, label: "Wallet" },
       { to: "/markets", icon: LineChart, label: "Markets" },
-      { to: "/investments", icon: TrendingUp, label: "Invest" },
-      { to: "/insights", icon: Sparkles, label: "AI Insights" },
+      { to: "/trade", icon: CandlestickChart, label: "Exchange" },
+      { to: "/swap", icon: ArrowLeftRight, label: "Swap" },
     ],
   },
   {
     label: "Money",
     items: [
-      { to: "/deposits", icon: ArrowDownToLine, label: "Deposit" },
-      { to: "/withdrawals", icon: ArrowUpFromLine, label: "Withdraw" },
-      { to: "/goals", icon: Target, label: "Goals" },
-    ],
-  },
-  {
-    label: "Grow",
-    items: [
-      { to: "/learn", icon: BookOpen, label: "Learn" },
-      { to: "/leaderboard", icon: Trophy, label: "Leaderboard" },
-      { to: "/premium", icon: Crown, label: "Premium" },
+      { to: "/receive", icon: ArrowDownToLine, label: "Receive" },
+      { to: "/send", icon: ArrowUpFromLine, label: "Send" },
+      { to: "/history", icon: History, label: "History" },
+      { to: "/alerts", icon: Bell, label: "Price Alerts" },
     ],
   },
 ];
