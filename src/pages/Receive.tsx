@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import SuccessDialog from "@/components/bloom/SuccessDialog";
 
 function genAddr(symbol: string) {
   const r = crypto.getRandomValues(new Uint8Array(20));
@@ -19,6 +20,7 @@ export default function Receive() {
   const [asset, setAsset] = useState("BTC");
   const [address, setAddress] = useState("");
   const [copied, setCopied] = useState(false);
+  const [success, setSuccess] = useState<null | { kind: "copied" | "generated" }>(null);
 
   useEffect(() => {
     (async () => {
@@ -29,21 +31,22 @@ export default function Receive() {
       const addr = genAddr(asset);
       await supabase.from("wallet_addresses").insert({ user_id: user.id, asset_symbol: asset, address: addr, network: "native" });
       setAddress(addr);
+      setSuccess({ kind: "generated" });
     })();
   }, [asset]);
 
   const copy = () => {
     navigator.clipboard.writeText(address);
     setCopied(true);
-    toast.success("Address copied");
     setTimeout(() => setCopied(false), 1500);
+    setSuccess({ kind: "copied" });
   };
 
   return (
     <AppShell>
       <div className="max-w-md mx-auto space-y-4">
-        <h1 className="text-3xl font-extrabold">Receive</h1>
-        <div className="rounded-3xl bg-card shadow-md p-6 space-y-5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold">Receive</h1>
+        <div className="rounded-3xl bg-card shadow-md p-4 sm:p-6 space-y-5">
           <div>
             <label className="text-xs text-muted-foreground">Asset</label>
             <select value={asset} onChange={(e) => setAsset(e.target.value)} className="w-full mt-1 rounded-xl bg-muted px-4 py-3 font-semibold outline-none">
@@ -52,13 +55,13 @@ export default function Receive() {
           </div>
           {address && (
             <>
-              <div className="grid place-items-center p-6 bg-background rounded-2xl">
-                <QRCodeSVG value={address} size={200} />
+              <div className="grid place-items-center p-4 sm:p-6 bg-background rounded-2xl">
+                <QRCodeSVG value={address} size={180} className="max-w-full h-auto" />
               </div>
               <div>
                 <label className="text-xs text-muted-foreground">Your {asset} address</label>
-                <div className="mt-1 flex items-center gap-2 rounded-xl bg-muted px-4 py-3">
-                  <p className="flex-1 font-mono text-xs break-all">{address}</p>
+                <div className="mt-1 flex items-center gap-2 rounded-xl bg-muted px-3 py-3">
+                  <p className="flex-1 font-mono text-[10.5px] sm:text-xs break-all leading-snug">{address}</p>
                   <button onClick={copy} className="h-8 w-8 grid place-items-center rounded-lg bg-foreground text-background">
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </button>
@@ -69,6 +72,16 @@ export default function Receive() {
           )}
         </div>
       </div>
+      <SuccessDialog
+        open={!!success}
+        onClose={() => setSuccess(null)}
+        title={success?.kind === "copied" ? "Address copied" : "Address ready"}
+        description={
+          success?.kind === "copied"
+            ? `Your ${asset} address is now on the clipboard. Paste it into the sender's app.`
+            : `A fresh ${asset} receiving address has been generated. Share the QR code or address to get paid.`
+        }
+      />
     </AppShell>
   );
 }
