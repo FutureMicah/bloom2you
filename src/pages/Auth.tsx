@@ -198,31 +198,36 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-background">
       {/* Hero panel — emerald, inspired by reference */}
-      <div className="relative lg:w-1/2 min-h-[42vh] lg:min-h-screen overflow-hidden bg-gradient-hero text-primary-foreground flex flex-col">
-        <Link to="/" className="relative z-10 flex items-center gap-2 p-6 lg:p-10">
-          <div className="w-9 h-9 rounded-full bg-background/15 border border-background/30 backdrop-blur flex items-center justify-center">
-            <TrendingUp className="w-5 h-5" />
+      <div className="relative lg:w-1/2 lg:min-h-screen overflow-hidden bg-gradient-hero text-primary-foreground flex flex-col px-5 sm:px-8 lg:px-12 pt-5 sm:pt-8 lg:pt-10 pb-8 sm:pb-10 lg:pb-12">
+        <Link to="/" className="relative z-10 flex items-center gap-2">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-background/15 border border-background/30 backdrop-blur flex items-center justify-center">
+            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <span className="text-xl font-extrabold tracking-tight">Bloom</span>
+          <span className="text-lg sm:text-xl font-extrabold tracking-tight">Bloom</span>
         </Link>
-        <div className="relative z-10 flex-1 flex flex-col justify-center px-8 lg:px-16 pb-10">
-          <h1 className="text-4xl lg:text-5xl font-extrabold leading-[1.05] tracking-tight max-w-md">
+        <div className="relative z-10 flex-1 flex flex-col justify-center pt-6 sm:pt-10 lg:pt-0 pb-2 lg:pb-0 max-w-md lg:max-w-lg">
+          <h1 className="text-[clamp(1.6rem,7vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">
             Trade & manage crypto from anywhere
           </h1>
-          <p className="mt-4 text-base lg:text-lg text-primary-foreground/80 max-w-sm">
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-primary-foreground/80 max-w-sm">
             Real markets, instant swaps, and a wallet that feels effortless.
           </p>
+          <ul className="hidden sm:flex flex-wrap gap-2 mt-6">
+            {["Live BTC · ETH · USDT", "0.1% trading fee", "Bank-grade security"].map((t) => (
+              <li key={t} className="text-[11px] font-semibold rounded-full bg-background/15 backdrop-blur px-3 py-1.5 border border-background/20">{t}</li>
+            ))}
+          </ul>
         </div>
         {/* Soft orbs */}
-        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-primary-foreground/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-primary-glow/30 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-primary-foreground/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-primary-glow/30 blur-3xl" />
       </div>
 
       {/* Form panel */}
-      <div className="flex-1 flex items-center justify-center p-6 lg:p-10">
+      <div className="flex-1 flex items-start lg:items-center justify-center px-5 sm:px-8 lg:px-10 py-8 lg:py-10">
         <div className="w-full max-w-md">
-          <div className="mb-8">
-            <h2 className="text-3xl font-extrabold tracking-tight">{isLogin ? "Welcome back" : "Create your account"}</h2>
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{isLogin ? "Welcome back" : "Create your account"}</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {isLogin ? "Sign in to access your wallet & trades" : "Start trading in less than a minute"}
             </p>
