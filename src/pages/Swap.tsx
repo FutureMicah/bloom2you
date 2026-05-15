@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ArrowDownUp } from "lucide-react";
 import { toast } from "sonner";
 import { fmtUSD } from "@/lib/format";
+import SuccessDialog from "@/components/bloom/SuccessDialog";
 
 export default function Swap() {
   const { data: assets = [] } = useAssets();
@@ -14,6 +15,7 @@ export default function Swap() {
   const [quote, setQuote] = useState<{ rate: number; toAmount: number; fee: number; fromUSD: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [balances, setBalances] = useState<Record<string, number>>({});
+  const [success, setSuccess] = useState<{ from: string; to: string; fromAmount: string; toAmount: number } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -40,7 +42,7 @@ export default function Swap() {
     const { data, error } = await supabase.functions.invoke("execute-swap", { body: { from, to, fromAmount: Number(amount) } });
     setBusy(false);
     if (error || data?.error) return toast.error(data?.error || "Swap failed");
-    toast.success(`Swapped ${amount} ${from} -> ${data.toAmount.toFixed(6)} ${to}`);
+    setSuccess({ from, to, fromAmount: amount, toAmount: data.toAmount });
     setAmount("");
   };
 
@@ -82,6 +84,12 @@ export default function Swap() {
           </button>
         </div>
       </div>
+      <SuccessDialog
+        open={!!success}
+        onClose={() => setSuccess(null)}
+        title="Swap complete"
+        description={success ? `You received ${success.toAmount.toFixed(6)} ${success.to} for ${success.fromAmount} ${success.from}.` : ""}
+      />
     </AppShell>
   );
 }
