@@ -27,7 +27,7 @@ export default function SuccessDialog({ open, onClose, title = "Successful", des
                 d="M50 4c6 0 9 5 14 6s10-2 15 1 5 9 9 12 10 4 12 9-2 10-1 15-6 9-6 14 5 9 6 14-7 9-12 10-9-2-14-1-9 6-14 6-9-7-14-6-10 5-15 1-5-9-9-12-10-4-12-9 2-10 1-15-6-9-6-14 7-9 12-10 9 2 14 1 9-6 14-6z"
               />
             </svg>
-            <Check className="relative h-10 w-10 text-success-foreground" strokeWidth={3} />
+            <Check className="relative h-10 w-10 text-primary" strokeWidth={3.5} />
           </motion.div>
           <h3 className="mt-6 text-2xl font-extrabold tracking-tight">{title}</h3>
           <p className="mt-2 text-sm text-muted-foreground max-w-[260px]">{description}</p>
