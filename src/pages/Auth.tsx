@@ -196,24 +196,37 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen gradient-dark flex items-center justify-center p-4">
-      <div className="absolute top-6 left-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-primary/20 border-2 border-primary glow-effect flex items-center justify-center">
-            <TrendingUp className="text-primary w-6 h-6" />
+    <div className="min-h-screen flex flex-col lg:flex-row bg-background">
+      {/* Hero panel — emerald, inspired by reference */}
+      <div className="relative lg:w-1/2 min-h-[42vh] lg:min-h-screen overflow-hidden bg-gradient-hero text-primary-foreground flex flex-col">
+        <Link to="/" className="relative z-10 flex items-center gap-2 p-6 lg:p-10">
+          <div className="w-9 h-9 rounded-full bg-background/15 border border-background/30 backdrop-blur flex items-center justify-center">
+            <TrendingUp className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-bold text-primary">Future 2.0</span>
+          <span className="text-xl font-extrabold tracking-tight">Bloom</span>
         </Link>
+        <div className="relative z-10 flex-1 flex flex-col justify-center px-8 lg:px-16 pb-10">
+          <h1 className="text-4xl lg:text-5xl font-extrabold leading-[1.05] tracking-tight max-w-md">
+            Trade & manage crypto from anywhere
+          </h1>
+          <p className="mt-4 text-base lg:text-lg text-primary-foreground/80 max-w-sm">
+            Real markets, instant swaps, and a wallet that feels effortless.
+          </p>
+        </div>
+        {/* Soft orbs */}
+        <div className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-primary-foreground/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-primary-glow/30 blur-3xl" />
       </div>
 
-      <Card className="w-full max-w-md bg-card border-border">
-        <CardHeader className="text-center">
-          <CardTitle className="text-3xl">{isLogin ? "Welcome Back" : "Create Account"}</CardTitle>
-          <CardDescription>
-            {isLogin ? "Sign in to access your dashboard" : "Join Future 2.0 today"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* Form panel */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-10">
+        <div className="w-full max-w-md">
+          <div className="mb-8">
+            <h2 className="text-3xl font-extrabold tracking-tight">{isLogin ? "Welcome back" : "Create your account"}</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {isLogin ? "Sign in to access your wallet & trades" : "Start trading in less than a minute"}
+            </p>
+          </div>
           {/* Live region for status / errors (screen-reader friendly) */}
           <div aria-live="polite" aria-atomic="true" className="sr-only">
             {statusMsg || errorMsg}
@@ -269,7 +282,7 @@ const Auth = () => {
                   onChange={(e) => setFullName(e.target.value)}
                   required={!isLogin}
                   disabled={loading}
-                  className="bg-background border-border"
+                  className="h-12 rounded-xl bg-muted/60 border-0"
                 />
               </div>
             )}
@@ -284,7 +297,7 @@ const Auth = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={loading}
-                className="bg-background border-border"
+                className="h-12 rounded-xl bg-muted/60 border-0"
               />
             </div>
             
@@ -298,13 +311,13 @@ const Auth = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={loading}
-                className="bg-background border-border"
+                className="h-12 rounded-xl bg-muted/60 border-0"
               />
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
               disabled={loading || !authReady}
               aria-busy={loading}
             >
@@ -322,20 +335,20 @@ const Auth = () => {
               <div className="w-full border-t border-border"></div>
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+              <span className="bg-background px-2 text-muted-foreground tracking-widest">Or sign in with</span>
             </div>
           </div>
 
           <Button
             type="button"
             variant="outline"
-            className="w-full bg-background border-border hover:bg-background/80"
+            className="w-full h-12 rounded-xl bg-card border-border hover:bg-muted/60 font-semibold"
             onClick={handleGoogleLogin}
             disabled={loading || !authReady}
             aria-busy={loading}
           >
             <FcGoogle className="w-5 h-5 mr-2" />
-            Google
+            Continue with Google
           </Button>
 
           <div className="mt-6 text-center">
@@ -364,8 +377,8 @@ const Auth = () => {
               </pre>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };
