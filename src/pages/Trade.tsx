@@ -6,6 +6,7 @@ import { fmtUSD, fmtPct } from "@/lib/format";
 import PriceChart from "@/components/exchange/PriceChart";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import SuccessDialog from "@/components/bloom/SuccessDialog";
 
 export default function Trade() {
   const { pair: routePair } = useParams();
@@ -26,6 +27,7 @@ export default function Trade() {
   const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
   const [balances, setBalances] = useState<Record<string, number>>({});
+  const [success, setSuccess] = useState<null | { side: "buy" | "sell"; amount: string; base: string; filled: boolean }>(null);
 
   useEffect(() => {
     (async () => {
@@ -44,7 +46,7 @@ export default function Trade() {
     });
     setBusy(false);
     if (error || data?.error) return toast.error(data?.error || error?.message || "Order failed");
-    toast.success(data.filled ? `${side === "buy" ? "Bought" : "Sold"} ${amount} ${base}` : "Order placed");
+    setSuccess({ side, amount, base, filled: !!data.filled });
     setAmount(""); setPrice("");
   };
 
@@ -54,22 +56,22 @@ export default function Trade() {
 
   return (
     <AppShell>
-      <div className="grid lg:grid-cols-[1fr_360px] gap-5">
-        <div className="space-y-5">
-          <section className="rounded-3xl bg-card shadow-md p-5">
+      <div className="grid lg:grid-cols-[1fr_360px] gap-4 lg:gap-5">
+        <div className="space-y-4 lg:space-y-5">
+          <section className="rounded-3xl bg-card shadow-md p-3 sm:p-5">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <select value={base} onChange={(e) => setBase(e.target.value)} className="bg-muted rounded-xl px-3 py-2 font-bold text-sm border-0 outline-none">
                   {tradeable.map((a) => <option key={a.symbol} value={a.symbol}>{a.symbol}/USDT</option>)}
                 </select>
-                {m && <p className="text-2xl font-extrabold num-tabular">{fmtUSD(livePrice)}</p>}
-                {m && <p className={`text-sm font-bold num-tabular ${(m.price_change_percentage_24h_in_currency || 0) >= 0 ? "text-success" : "text-danger"}`}>{fmtPct(m.price_change_percentage_24h_in_currency || 0)}</p>}
+                {m && <p className="text-lg sm:text-2xl font-extrabold num-tabular">{fmtUSD(livePrice)}</p>}
+                {m && <p className={`text-xs sm:text-sm font-bold num-tabular ${(m.price_change_percentage_24h_in_currency || 0) >= 0 ? "text-success" : "text-danger"}`}>{fmtPct(m.price_change_percentage_24h_in_currency || 0)}</p>}
               </div>
             </div>
-            <div className="mt-4 min-h-[400px]"><PriceChart data={chart} type="candles" /></div>
+            <div className="mt-4 min-h-[280px] sm:min-h-[400px]"><PriceChart data={chart} type="candles" /></div>
           </section>
         </div>
-        <aside className="rounded-3xl bg-card shadow-md p-5 space-y-4 h-fit lg:sticky lg:top-5">
+        <aside className="rounded-3xl bg-card shadow-md p-4 sm:p-5 space-y-4 h-fit lg:sticky lg:top-5">
           <div className="grid grid-cols-2 rounded-full bg-muted p-1">
             <button onClick={() => setSide("buy")} className={`py-2 text-sm font-bold rounded-full transition-all ${side === "buy" ? "bg-success text-success-foreground shadow-sm" : "text-muted-foreground"}`}>Buy</button>
             <button onClick={() => setSide("sell")} className={`py-2 text-sm font-bold rounded-full transition-all ${side === "sell" ? "bg-danger text-destructive-foreground shadow-sm" : "text-muted-foreground"}`}>Sell</button>
@@ -99,6 +101,18 @@ export default function Trade() {
           </button>
         </aside>
       </div>
+      <SuccessDialog
+        open={!!success}
+        onClose={() => setSuccess(null)}
+        title={success?.filled ? "Order filled" : "Order placed"}
+        description={
+          success
+            ? success.filled
+              ? `You ${success.side === "buy" ? "bought" : "sold"} ${success.amount} ${success.base} at market.`
+              : `Your limit order for ${success.amount} ${success.base} is now resting on the book.`
+            : ""
+        }
+      />
     </AppShell>
   );
 }
