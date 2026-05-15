@@ -3,6 +3,7 @@ import AppShell from "@/components/bloom/AppShell";
 import { useAssets } from "@/lib/marketData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import SuccessDialog from "@/components/bloom/SuccessDialog";
 
 export default function Send() {
   const { data: assets = [] } = useAssets();
@@ -11,6 +12,7 @@ export default function Send() {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [balances, setBalances] = useState<Record<string, number>>({});
+  const [success, setSuccess] = useState<{ amount: string; asset: string } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -31,7 +33,7 @@ export default function Send() {
     } as any);
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Withdrawal submitted for review");
+    setSuccess({ amount, asset });
     setAddress(""); setAmount("");
   };
 
@@ -58,6 +60,12 @@ export default function Send() {
           <button disabled={busy} onClick={submit} className="w-full py-3.5 rounded-2xl bg-foreground text-background font-bold disabled:opacity-50">{busy ? "Sending…" : "Review & Send"}</button>
         </div>
       </div>
+      <SuccessDialog
+        open={!!success}
+        onClose={() => setSuccess(null)}
+        title="Sent successfully"
+        description={success ? `${success.amount} ${success.asset} is on its way and pending review.` : ""}
+      />
     </AppShell>
   );
 }
