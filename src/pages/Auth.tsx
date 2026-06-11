@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -177,14 +178,12 @@ const Auth = () => {
       setErrorMsg("");
       setStatusMsg("Redirecting to Google…");
       log("submit: google oauth");
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/dashboard`,
-        },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
       });
-
-      if (error) throw error;
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      // tokens already set on supabase client — auth listener will redirect
     } catch (error: any) {
       const msg = error?.message || "Failed to sign in with Google";
       log(`google error: ${msg}`);
