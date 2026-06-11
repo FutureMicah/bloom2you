@@ -1,93 +1,9 @@
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  Wallet,
-  LineChart,
-  CandlestickChart,
-  ArrowLeftRight,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  History,
-  Bell,
-  Settings,
-} from "lucide-react";
-import Logo from "./Logo";
-import { motion } from "framer-motion";
-
-const sections = [
-  {
-    label: "Trade",
-    items: [
-      { to: "/wallet", icon: Wallet, label: "Wallet" },
-      { to: "/markets", icon: LineChart, label: "Markets" },
-      { to: "/trade", icon: CandlestickChart, label: "Exchange" },
-      { to: "/swap", icon: ArrowLeftRight, label: "Swap" },
-    ],
-  },
-  {
-    label: "Money",
-    items: [
-      { to: "/receive", icon: ArrowDownToLine, label: "Receive" },
-      { to: "/send", icon: ArrowUpFromLine, label: "Send" },
-      { to: "/history", icon: History, label: "History" },
-      { to: "/alerts", icon: Bell, label: "Price Alerts" },
-    ],
-  },
-];
+import SidebarContent from "./SidebarContent";
 
 export default function Sidebar({ isAdmin }: { isAdmin?: boolean }) {
-  const location = useLocation();
   return (
-    <aside className="hidden lg:flex w-[260px] shrink-0 flex-col gap-6 border-r border-border bg-card/60 backdrop-blur-md p-5 sticky top-0 h-screen">
-      <Logo />
-      <nav className="flex-1 overflow-y-auto pr-1 -mr-1">
-        {sections.map((section) => (
-          <div key={section.label} className="mb-5">
-            <p className="px-3 mb-2 text-[10px] uppercase tracking-widest text-muted-foreground/80">{section.label}</p>
-            <ul className="space-y-1">
-              {section.items.map((item) => {
-                const active = location.pathname === item.to;
-                return (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all
-                        ${active
-                          ? "bg-gradient-hero text-primary-foreground shadow-glow"
-                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}
-                    >
-                      <item.icon className="h-4.5 w-4.5" strokeWidth={2.2} />
-                      <span>{item.label}</span>
-                      {active && (
-                        <motion.span
-                          layoutId="nav-pill"
-                          className="absolute inset-0 -z-10 rounded-xl"
-                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        />
-                      )}
-                    </NavLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-        {isAdmin && (
-          <div>
-            <p className="px-3 mb-2 text-[10px] uppercase tracking-widest text-muted-foreground/80">Admin</p>
-            <NavLink to="/admin" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-all">
-              <Settings className="h-4 w-4" />
-              Admin Panel
-            </NavLink>
-          </div>
-        )}
-      </nav>
-      <div className="rounded-2xl bg-foreground p-4 text-background">
-        <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Need help?</p>
-        <p className="text-sm font-medium leading-snug mb-3">24/7 trade & wallet support, anywhere you are.</p>
-        <a href="mailto:support@future2.online" className="inline-flex items-center text-xs font-bold bg-background/10 hover:bg-background/20 transition-colors rounded-lg px-3 py-1.5">
-          Contact us →
-        </a>
-      </div>
+    <aside className="hidden lg:flex w-[260px] shrink-0 border-r border-border sticky top-0 h-screen">
+      <SidebarContent isAdmin={isAdmin} variant="desktop" />
     </aside>
   );
 }
