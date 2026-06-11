@@ -11,7 +11,7 @@ type OrderRow = {
   id: string;
   pair: string;
   side: string;
-  type: string;
+  order_type: string;
   price: number | null;
   amount: number;
   filled: number | null;
@@ -29,10 +29,10 @@ export default function Orders() {
     setLoading(true);
     const { data } = await supabase
       .from("orders")
-      .select("id, pair, side, type, price, amount, filled, status, created_at")
+      .select("id, pair, side, order_type, price, amount, filled, status, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
-    const rows = (data || []) as OrderRow[];
+    const rows = (data || []) as unknown as OrderRow[];
     setOpen(rows.filter((r) => ["open", "pending", "partial"].includes(r.status?.toLowerCase())));
     setHistory(rows.filter((r) => !["open", "pending", "partial"].includes(r.status?.toLowerCase())));
     setLoading(false);
@@ -51,7 +51,7 @@ export default function Orders() {
     <tr className="border-b border-border/50 last:border-0 text-sm">
       <td className="py-3 px-3 font-semibold">{o.pair}</td>
       <td className={`py-3 px-3 font-bold ${o.side === "buy" ? "text-success" : "text-danger"}`}>{o.side?.toUpperCase()}</td>
-      <td className="py-3 px-3 text-muted-foreground capitalize">{o.type}</td>
+      <td className="py-3 px-3 text-muted-foreground capitalize">{o.order_type}</td>
       <td className="py-3 px-3 num-tabular">{o.price ? fmtUSD(o.price) : "Market"}</td>
       <td className="py-3 px-3 num-tabular">{fmtNum(o.amount, { maximumFractionDigits: 6 })}</td>
       <td className="py-3 px-3 num-tabular">{fmtNum(o.filled || 0, { maximumFractionDigits: 6 })}</td>
