@@ -18,6 +18,11 @@ import Send from "./pages/Send";
 import Receive from "./pages/Receive";
 import History from "./pages/History";
 import Alerts from "./pages/Alerts";
+import Orders from "./pages/Orders";
+import Earn from "./pages/Earn";
+import Referrals from "./pages/Referrals";
+import Profile from "./pages/Profile";
+import Security from "./pages/Security";
 import AdminPanel from "./pages/AdminPanel";
 import Deposits from "./pages/Deposits";
 import Withdrawals from "./pages/Withdrawals";
@@ -75,6 +80,11 @@ const App = () => {
             <Route path="/receive" element={session ? <Receive /> : <Navigate to="/auth" />} />
             <Route path="/history" element={session ? <History /> : <Navigate to="/auth" />} />
             <Route path="/alerts" element={session ? <Alerts /> : <Navigate to="/auth" />} />
+            <Route path="/orders" element={session ? <Orders /> : <Navigate to="/auth" />} />
+            <Route path="/earn" element={session ? <Earn /> : <Navigate to="/auth" />} />
+            <Route path="/referrals" element={session ? <Referrals /> : <Navigate to="/auth" />} />
+            <Route path="/profile" element={session ? <Profile /> : <Navigate to="/auth" />} />
+            <Route path="/security" element={session ? <Security /> : <Navigate to="/auth" />} />
             <Route path="/deposits" element={session ? <Deposits /> : <Navigate to="/auth" />} />
             <Route path="/withdrawals" element={session ? <Withdrawals /> : <Navigate to="/auth" />} />
             <Route
