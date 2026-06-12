@@ -104,6 +104,39 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_messages: {
+        Row: {
+          content: string
+          conversation_user_id: string
+          created_at: string
+          id: string
+          read_by_admin: boolean
+          read_by_user: boolean
+          sender_id: string
+          sender_role: string
+        }
+        Insert: {
+          content: string
+          conversation_user_id: string
+          created_at?: string
+          id?: string
+          read_by_admin?: boolean
+          read_by_user?: boolean
+          sender_id: string
+          sender_role: string
+        }
+        Update: {
+          content?: string
+          conversation_user_id?: string
+          created_at?: string
+          id?: string
+          read_by_admin?: boolean
+          read_by_user?: boolean
+          sender_id?: string
+          sender_role?: string
+        }
+        Relationships: []
+      }
       cms_pages: {
         Row: {
           body: string | null
