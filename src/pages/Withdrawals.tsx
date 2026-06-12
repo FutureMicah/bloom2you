@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import AppShell from "@/components/bloom/AppShell";
+import SuccessDialog from "@/components/bloom/SuccessDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Wallet, CheckCircle, Clock, XCircle } from "lucide-react";
+import { Wallet, CheckCircle, Clock, XCircle } from "lucide-react";
 import { validateWalletAddress, getAddressExample } from "@/lib/walletValidation";
 
 interface Profile {
@@ -38,6 +39,7 @@ const Withdrawals = () => {
   const [walletAddress, setWalletAddress] = useState("");
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -139,9 +141,9 @@ const Withdrawals = () => {
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Success", description: "Withdrawal request submitted" });
       setAmount("");
       setWalletAddress("");
+      setShowSuccess(true);
       fetchWithdrawals();
       fetchProfile();
     }
@@ -152,31 +154,27 @@ const Withdrawals = () => {
   };
 
   return (
-    <div className="min-h-screen gradient-dark p-8">
-      <div className="container mx-auto max-w-6xl">
-        <Link to="/dashboard">
-          <Button variant="ghost" className="mb-6">
-            <ArrowLeft className="w-4 h-4 mr-2" />Back to Dashboard
-          </Button>
-        </Link>
+    <AppShell>
+      <div className="space-y-4 sm:space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Withdraw Funds</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">Transfer crypto to your external wallet</p>
+        </div>
 
-        <h1 className="text-4xl font-bold mb-2 text-gradient">Withdraw Funds</h1>
-        <p className="text-muted-foreground mb-8">Transfer crypto to your wallet</p>
-
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
           <Card className="glass-panel border-gradient">
             <CardHeader>
-              <CardTitle>Withdrawal Request</CardTitle>
+              <CardTitle className="text-base sm:text-lg">Withdrawal Request</CardTitle>
               <CardDescription>Send funds to your crypto wallet</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-3 sm:px-6">
               <div className="mb-6 p-4 rounded-xl glass-panel">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Wallet className="w-8 h-8 text-accent" />
                     <div>
                       <p className="text-sm text-muted-foreground">Available Balance</p>
-                      <p className="text-2xl font-bold">${profile?.balance.toFixed(2) || "0.00"}</p>
+                      <p className="text-xl sm:text-2xl font-bold">${profile?.balance?.toFixed(2) || "0.00"}</p>
                     </div>
                   </div>
                 </div>
@@ -232,7 +230,7 @@ const Withdrawals = () => {
                     value={walletAddress}
                     onChange={(e) => setWalletAddress(e.target.value)}
                     required
-                    className="font-mono text-sm"
+                    className="font-mono text-xs sm:text-sm"
                   />
                   <p className="text-xs text-muted-foreground">
                     Double-check your address. Withdrawals cannot be reversed.
@@ -248,10 +246,10 @@ const Withdrawals = () => {
 
           <Card className="glass-panel">
             <CardHeader>
-              <CardTitle>Recent Withdrawals</CardTitle>
+              <CardTitle className="text-base sm:text-lg">Recent Withdrawals</CardTitle>
               <CardDescription>Your withdrawal history</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-3 sm:px-6">
               <div className="space-y-4">
                 {withdrawals.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8">No withdrawals yet</p>
@@ -293,7 +291,13 @@ const Withdrawals = () => {
           </Card>
         </div>
       </div>
-    </div>
+      <SuccessDialog
+        open={showSuccess}
+        onClose={() => setShowSuccess(false)}
+        title="Withdrawal Requested"
+        description="Your request is in review. Funds will be sent once approved."
+      />
+    </AppShell>
   );
 };
 

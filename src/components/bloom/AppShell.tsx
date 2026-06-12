@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import FloatingNav from "./FloatingNav";
+import ChatWidget from "@/components/chat/ChatWidget";
 
 interface ShellProfile {
   full_name?: string | null;
@@ -36,6 +37,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       <FloatingNav />
+      <ChatWidget />
     </div>
   );
 }
