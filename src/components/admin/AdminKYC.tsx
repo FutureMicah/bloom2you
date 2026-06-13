@@ -73,6 +73,17 @@ const AdminKYC = () => {
     }
   };
 
+  const viewFile = async (path: string) => {
+    const { data, error } = await supabase.storage
+      .from("kyc-documents")
+      .createSignedUrl(path, 60 * 10);
+    if (error || !data?.signedUrl) {
+      toast({ title: "Unable to open file", description: error?.message, variant: "destructive" });
+      return;
+    }
+    window.open(data.signedUrl, "_blank");
+  };
+
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <Card className="glass-panel border-0">
@@ -116,7 +127,7 @@ const AdminKYC = () => {
                           size="sm"
                           variant="outline"
                           className="glass-panel"
-                          onClick={() => window.open(doc.file_path, '_blank')}
+                          onClick={() => viewFile(doc.file_path)}
                         >
                           <Eye className="w-4 h-4" />
                         </Button>
