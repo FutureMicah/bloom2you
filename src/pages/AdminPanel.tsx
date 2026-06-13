@@ -56,7 +56,8 @@ const AdminPanel = () => {
           transition={{ delay: 0.1 }}
         >
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="glass-panel p-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-1">
+            <div className="overflow-x-auto -mx-4 px-4 pb-2">
+            <TabsList className="glass-panel p-2 inline-flex w-max gap-1">
               <TabsTrigger value="analytics" className="text-xs">Analytics</TabsTrigger>
               <TabsTrigger value="users" className="text-xs">Users</TabsTrigger>
               <TabsTrigger value="deposits" className="text-xs">Deposits</TabsTrigger>
@@ -76,6 +77,7 @@ const AdminPanel = () => {
               <TabsTrigger value="chat" className="text-xs">Live Chat</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
+            </div>
 
             <TabsContent value="analytics" className="space-y-4">
               <AdminAnalytics />

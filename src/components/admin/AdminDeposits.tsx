@@ -75,6 +75,23 @@ const AdminDeposits = () => {
 
       if (balanceError) throw balanceError;
 
+      // Also credit the per-asset wallet balance so the Wallet page reflects it
+      const deposit = deposits.find((d) => d.id === depositId);
+      const symbol = deposit?.currency || "USDT";
+      const { data: wb } = await supabase
+        .from("wallet_balances")
+        .select("available")
+        .eq("user_id", userId)
+        .eq("asset_symbol", symbol)
+        .maybeSingle();
+      const newAvail = Number(wb?.available || 0) + Number(amount);
+      await supabase
+        .from("wallet_balances")
+        .upsert(
+          { user_id: userId, asset_symbol: symbol, available: newAvail, locked: 0 },
+          { onConflict: "user_id,asset_symbol" }
+        );
+
       // Record transaction
       await supabase
         .from("transactions")
