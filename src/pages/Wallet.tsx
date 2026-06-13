@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAssets, useMarkets } from "@/lib/marketData";
 import { fmtUSD, fmtPct } from "@/lib/format";
 import HoldingRow from "@/components/wallet/HoldingRow";
-import { ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, CandlestickChart, Eye, EyeOff } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, CandlestickChart, Eye, EyeOff, Plus } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Wallet() {
@@ -64,8 +64,8 @@ export default function Wallet() {
   const top = withBal.length > 0 ? withBal : holdings.slice(0, 6);
 
   const tiles = [
-    { icon: ArrowDownToLine, label: "Receive", to: "/receive" },
-    { icon: ArrowUpFromLine, label: "Send", to: "/send" },
+    { icon: Plus, label: "Deposit", to: "/deposits" },
+    { icon: ArrowUpFromLine, label: "Withdraw", to: "/withdrawals" },
     { icon: ArrowLeftRight, label: "Swap", to: "/swap" },
     { icon: CandlestickChart, label: "Trade", to: "/trade" },
   ];
