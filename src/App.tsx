@@ -23,6 +23,7 @@ import Earn from "./pages/Earn";
 import Referrals from "./pages/Referrals";
 import Profile from "./pages/Profile";
 import Security from "./pages/Security";
+import KYC from "./pages/KYC";
 import AdminPanel from "./pages/AdminPanel";
 import Deposits from "./pages/Deposits";
 import Withdrawals from "./pages/Withdrawals";
@@ -85,6 +86,7 @@ const App = () => {
             <Route path="/referrals" element={session ? <Referrals /> : <Navigate to="/auth" />} />
             <Route path="/profile" element={session ? <Profile /> : <Navigate to="/auth" />} />
             <Route path="/security" element={session ? <Security /> : <Navigate to="/auth" />} />
+            <Route path="/kyc" element={session ? <KYC /> : <Navigate to="/auth" />} />
             <Route path="/deposits" element={session ? <Deposits /> : <Navigate to="/auth" />} />
             <Route path="/withdrawals" element={session ? <Withdrawals /> : <Navigate to="/auth" />} />
             <Route
