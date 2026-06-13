@@ -67,7 +67,7 @@ export default function Profile() {
               <p className="font-bold text-sm">Complete KYC verification</p>
               <p className="text-xs text-muted-foreground mt-0.5">Unlock withdrawals and premium features by verifying your identity.</p>
             </div>
-            <Button asChild size="sm"><Link to="/security">Verify</Link></Button>
+            <Button asChild size="sm"><Link to="/kyc">Verify</Link></Button>
           </div>
         )}
 

@@ -147,11 +147,10 @@ export default function KYC() {
 
       <SuccessDialog
         open={success}
-        onOpenChange={setSuccess}
+        onClose={() => setSuccess(false)}
         title="Submitted for review"
         description="An admin will review your document shortly. You'll see the status update here in real time."
-        actionLabel="Back to profile"
-        onAction={() => nav("/profile")}
+        cta="Done"
       />
     </AppShell>
   );
