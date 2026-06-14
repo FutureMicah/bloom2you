@@ -33,6 +33,11 @@ const AdminUsers = () => {
 
   useEffect(() => {
     fetchUsers();
+    const ch = supabase
+      .channel("admin-users-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, fetchUsers)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
   }, []);
 
   const fetchUsers = async () => {
