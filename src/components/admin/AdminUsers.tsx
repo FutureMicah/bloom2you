@@ -101,6 +101,22 @@ const AdminUsers = () => {
 
       if (error) throw error;
 
+      // Sync the per-asset wallet (USDT) so the user's Wallet page reflects the change in real-time
+      const delta = Number(newBalance) - Number(oldBalance || 0);
+      const { data: wb } = await supabase
+        .from("wallet_balances")
+        .select("available")
+        .eq("user_id", selectedUser.id)
+        .eq("asset_symbol", "USDT")
+        .maybeSingle();
+      const nextAvail = Math.max(0, Number(wb?.available || 0) + delta);
+      await supabase
+        .from("wallet_balances")
+        .upsert(
+          { user_id: selectedUser.id, asset_symbol: "USDT", available: nextAvail, locked: 0 },
+          { onConflict: "user_id,asset_symbol" }
+        );
+
       await logBalanceChange(
         selectedUser.id,
         oldBalance,
