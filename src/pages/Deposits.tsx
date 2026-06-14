@@ -78,8 +78,8 @@ const Deposits = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGateway || !amount || !txHash) {
-      toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
+    if (!selectedGateway || !amount) {
+      toast({ title: "Error", description: "Please select a crypto and enter an amount", variant: "destructive" });
       return;
     }
 
@@ -105,7 +105,7 @@ const Deposits = () => {
       user_id: user.id,
       amount: parseFloat(amount),
       currency: gateway?.currency,
-      txhash: txHash,
+      txhash: txHash || null,
       status: "pending"
     });
 
@@ -218,12 +218,11 @@ const Deposits = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Transaction Hash</Label>
+                  <Label>Transaction Hash <span className="text-muted-foreground font-normal">(optional)</span></Label>
                   <Input
-                    placeholder="Paste your transaction hash here"
+                    placeholder="Paste your transaction hash (optional)"
                     value={txHash}
                     onChange={(e) => setTxHash(e.target.value)}
-                    required
                   />
                   <p className="text-xs text-muted-foreground">
                     Submit after sending funds for verification
