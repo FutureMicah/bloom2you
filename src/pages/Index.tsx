@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import {
-  ArrowRight, TrendingUp, Shield, Sparkles, BookOpen, Target, BarChart3,
+  ArrowRight, TrendingUp, Shield, Sparkles, BookOpen, Target, LogIn,
   Wallet, Globe, Lock, CheckCircle2, Star, Crown, LineChart,
 } from "lucide-react";
 import Logo from "@/components/bloom/Logo";
