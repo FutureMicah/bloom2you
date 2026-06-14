@@ -52,9 +52,11 @@ const Index = () => {
                   Open free account <ArrowRight className="h-4 w-4 ml-1.5" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="rounded-xl">
-                <BarChart3 className="h-4 w-4 mr-1.5" /> See live demo
-              </Button>
+              <Link to="/auth">
+                <Button size="lg" variant="outline" className="rounded-xl">
+                  <LogIn className="h-4 w-4 mr-1.5" /> Log in
+                </Button>
+              </Link>
             </div>
             <div className="mt-8 flex items-center gap-6 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-primary" /> Bank-grade security</div>
