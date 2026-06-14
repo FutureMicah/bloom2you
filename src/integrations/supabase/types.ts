@@ -106,7 +106,10 @@ export type Database = {
       }
       chat_messages: {
         Row: {
-          content: string
+          attachment_name: string | null
+          attachment_type: string | null
+          attachment_url: string | null
+          content: string | null
           conversation_user_id: string
           created_at: string
           id: string
@@ -116,7 +119,10 @@ export type Database = {
           sender_role: string
         }
         Insert: {
-          content: string
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
+          content?: string | null
           conversation_user_id: string
           created_at?: string
           id?: string
@@ -126,7 +132,10 @@ export type Database = {
           sender_role: string
         }
         Update: {
-          content?: string
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
+          content?: string | null
           conversation_user_id?: string
           created_at?: string
           id?: string
