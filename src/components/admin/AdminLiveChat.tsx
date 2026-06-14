@@ -174,7 +174,8 @@ export default function AdminLiveChat() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground truncate mt-0.5">
-                {c.last.sender_role === "admin" ? "You: " : ""}{c.last.content}
+                {c.last.sender_role === "admin" ? "You: " : ""}
+                {c.last.content || (c.last.attachment_type?.startsWith("image/") ? "📷 Photo" : c.last.attachment_type?.startsWith("video/") ? "🎬 Video" : c.last.attachment_url ? "📎 Attachment" : "")}
               </p>
               <p className="text-[10px] text-muted-foreground/70 mt-0.5">
                 {formatDistanceToNow(new Date(c.last.created_at), { addSuffix: true })}
