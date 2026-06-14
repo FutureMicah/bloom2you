@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, Send, X, Headphones } from "lucide-react";
+import { MessageCircle, Send, X, Headphones, Paperclip, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
+import ChatAttachment from "./ChatAttachment";
 
 interface Msg {
   id: string;
   sender_role: "user" | "admin";
-  content: string;
+  content: string | null;
   created_at: string;
   read_by_user: boolean;
+  attachment_url?: string | null;
+  attachment_type?: string | null;
+  attachment_name?: string | null;
 }
 
 export default function ChatWidget() {
@@ -18,6 +22,8 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   const unread = messages.filter((m) => m.sender_role === "admin" && !m.read_by_user).length;
@@ -79,6 +85,38 @@ export default function ChatWidget() {
     setSending(false);
   };
 
+  const onUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !userId) return;
+    if (file.size > 25 * 1024 * 1024) {
+      alert("Max file size is 25MB");
+      return;
+    }
+    setUploading(true);
+    const path = `${userId}/${Date.now()}-${file.name.replace(/[^\w.\-]/g, "_")}`;
+    const { error } = await supabase.storage.from("chat-attachments").upload(path, file, {
+      contentType: file.type,
+      upsert: false,
+    });
+    if (!error) {
+      await supabase.from("chat_messages").insert({
+        conversation_user_id: userId,
+        sender_id: userId,
+        sender_role: "user",
+        content: null,
+        attachment_url: path,
+        attachment_type: file.type,
+        attachment_name: file.name,
+        read_by_admin: false,
+        read_by_user: true,
+      });
+    } else {
+      alert(error.message);
+    }
+    setUploading(false);
+  };
+
   if (!userId) return null;
 
   return (
@@ -131,7 +169,12 @@ export default function ChatWidget() {
                       ? "bg-primary text-primary-foreground rounded-br-md"
                       : "bg-muted text-foreground rounded-bl-md"
                   }`}>
-                    <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                    {m.attachment_url && (
+                      <div className="mb-1">
+                        <ChatAttachment url={m.attachment_url} type={m.attachment_type || null} name={m.attachment_name || null} />
+                      </div>
+                    )}
+                    {m.content && <p className="whitespace-pre-wrap break-words">{m.content}</p>}
                     <p className={`text-[9px] mt-1 opacity-60`}>{formatDistanceToNow(new Date(m.created_at), { addSuffix: true })}</p>
                   </div>
                 </div>
@@ -139,6 +182,15 @@ export default function ChatWidget() {
               <div ref={endRef} />
             </div>
             <div className="p-3 border-t border-border bg-card flex items-center gap-2">
+              <input ref={fileRef} type="file" accept="image/*,video/*,application/pdf" className="hidden" onChange={onUpload} />
+              <button
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="h-10 w-10 grid place-items-center rounded-full bg-muted hover:bg-accent disabled:opacity-40"
+                aria-label="Attach"
+              >
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+              </button>
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
