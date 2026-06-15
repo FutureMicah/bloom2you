@@ -9,7 +9,6 @@ import {
   ArrowUpFromLine,
   History,
   Bell,
-  Settings,
   ClipboardList,
   Sprout,
   Gift,
@@ -98,21 +97,7 @@ export default function SidebarContent({ isAdmin, variant = "desktop", onNavigat
             </ul>
           </div>
         ))}
-        {isAdmin && (
-          <div className="mb-4">
-            <p className="px-3 mb-1.5 text-[10px] uppercase tracking-widest text-muted-foreground/80 font-bold">
-              Admin
-            </p>
-            <NavLink
-              to="/admin"
-              onClick={onNavigate}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
-            >
-              <Settings className="h-4 w-4" />
-              Admin Panel
-            </NavLink>
-          </div>
-        )}
+        {/* Admin Panel is intentionally not surfaced in the client dashboard. */}
       </nav>
       <a
         href="mailto:support@future2.online"

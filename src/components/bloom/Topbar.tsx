@@ -62,11 +62,6 @@ export default function Topbar({
             <DropdownMenuItem asChild>
               <Link to="/dashboard"><User className="h-4 w-4 mr-2" /> Profile</Link>
             </DropdownMenuItem>
-            {isAdmin && (
-              <DropdownMenuItem asChild>
-                <Link to="/admin"><Settings className="h-4 w-4 mr-2" /> Admin Panel</Link>
-              </DropdownMenuItem>
-            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-danger focus:text-danger">
               <LogOut className="h-4 w-4 mr-2" /> Log out
