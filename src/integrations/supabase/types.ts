@@ -262,6 +262,69 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_transfers: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          currency: string
+          id: string
+          note: string | null
+          recipient_bloom_id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          note?: string | null
+          recipient_bloom_id: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          note?: string | null
+          recipient_bloom_id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internal_transfers_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "internal_transfers_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       investment_plans: {
         Row: {
           created_at: string | null
@@ -828,6 +891,7 @@ export type Database = {
       profiles: {
         Row: {
           balance: number | null
+          bloom_id: string | null
           created_at: string | null
           full_name: string | null
           id: string
@@ -844,6 +908,7 @@ export type Database = {
         }
         Insert: {
           balance?: number | null
+          bloom_id?: string | null
           created_at?: string | null
           full_name?: string | null
           id: string
@@ -860,6 +925,7 @@ export type Database = {
         }
         Update: {
           balance?: number | null
+          bloom_id?: string | null
           created_at?: string | null
           full_name?: string | null
           id?: string
@@ -1423,6 +1489,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_bloom_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
