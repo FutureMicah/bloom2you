@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { initials } from "@/lib/format";
-import { User, Mail, Phone, Calendar, BadgeCheck, AlertCircle } from "lucide-react";
+import { User, Mail, Phone, Calendar, BadgeCheck, AlertCircle, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Profile() {
@@ -57,6 +57,19 @@ export default function Profile() {
                 KYC: {kycStatus}
               </span>
             </div>
+            {profile?.bloom_id && (
+              <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-muted px-3 py-1.5">
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Bloom ID</span>
+                <span className="font-mono text-sm font-bold">{profile.bloom_id}</span>
+                <button
+                  onClick={() => { navigator.clipboard.writeText(profile.bloom_id); toast({ title: "Bloom ID copied" }); }}
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Copy Bloom ID"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
