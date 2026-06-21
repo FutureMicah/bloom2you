@@ -6,6 +6,7 @@ import { ArrowDownUp } from "lucide-react";
 import { toast } from "sonner";
 import { fmtUSD } from "@/lib/format";
 import SuccessDialog from "@/components/bloom/SuccessDialog";
+import PremiumGate from "@/components/bloom/PremiumGate";
 
 export default function Swap() {
   const { data: assets = [] } = useAssets();
@@ -48,6 +49,7 @@ export default function Swap() {
 
   return (
     <AppShell>
+      <PremiumGate feature="Advanced Trading">
       <div className="max-w-md mx-auto space-y-4">
         <h1 className="text-3xl font-extrabold">Swap</h1>
         <div className="rounded-3xl bg-card shadow-md p-4 space-y-2">
@@ -90,6 +92,7 @@ export default function Swap() {
         title="Swap complete"
         description={success ? `You received ${success.toAmount.toFixed(6)} ${success.to} for ${success.fromAmount} ${success.from}.` : ""}
       />
+      </PremiumGate>
     </AppShell>
   );
 }

@@ -22,6 +22,7 @@ import AdminReferrals from "@/components/admin/AdminReferrals";
 import AdminAuditLogs from "@/components/admin/AdminAuditLogs";
 import AdminLiveChat from "@/components/admin/AdminLiveChat";
 import AdminAnnouncements from "@/components/admin/AdminAnnouncements";
+import AdminTransfers from "@/components/admin/AdminTransfers";
 import { motion } from "framer-motion";
 
 const AdminPanel = () => {
@@ -77,6 +78,7 @@ const AdminPanel = () => {
               <TabsTrigger value="audit" className="text-xs">Audit Logs</TabsTrigger>
               <TabsTrigger value="chat" className="text-xs">Live Chat</TabsTrigger>
               <TabsTrigger value="announcements" className="text-xs">Announcements</TabsTrigger>
+              <TabsTrigger value="transfers" className="text-xs">Transfers</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
             </div>
@@ -151,6 +153,10 @@ const AdminPanel = () => {
 
             <TabsContent value="announcements" className="space-y-4">
               <AdminAnnouncements />
+            </TabsContent>
+
+            <TabsContent value="transfers" className="space-y-4">
+              <AdminTransfers />
             </TabsContent>
 
             <TabsContent value="settings" className="space-y-4">

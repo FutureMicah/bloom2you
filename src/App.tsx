@@ -27,6 +27,7 @@ import KYC from "./pages/KYC";
 import AdminPanel from "./pages/AdminPanel";
 import Deposits from "./pages/Deposits";
 import Withdrawals from "./pages/Withdrawals";
+import Transfer from "./pages/Transfer";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -89,6 +90,7 @@ const App = () => {
             <Route path="/kyc" element={session ? <KYC /> : <Navigate to="/auth" />} />
             <Route path="/deposits" element={session ? <Deposits /> : <Navigate to="/auth" />} />
             <Route path="/withdrawals" element={session ? <Withdrawals /> : <Navigate to="/auth" />} />
+            <Route path="/transfer" element={session ? <Transfer /> : <Navigate to="/auth" />} />
             <Route
               path="/admin"
               element={session ? (<ProtectedAdminRoute><AdminPanel /></ProtectedAdminRoute>) : (<Navigate to="/auth" />)}

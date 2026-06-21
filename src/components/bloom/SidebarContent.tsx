@@ -7,6 +7,7 @@ import {
   ArrowLeftRight,
   ArrowDownToLine,
   ArrowUpFromLine,
+  Send,
   History,
   Bell,
   ClipboardList,
@@ -40,6 +41,7 @@ const sections = [
     items: [
       { to: "/receive", icon: ArrowDownToLine, label: "Deposit" },
       { to: "/send", icon: ArrowUpFromLine, label: "Withdraw" },
+      { to: "/transfer", icon: Send, label: "Bloom Transfer" },
       { to: "/history", icon: History, label: "History" },
       { to: "/alerts", icon: Bell, label: "Price Alerts" },
     ],
