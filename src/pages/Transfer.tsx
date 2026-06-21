@@ -62,7 +62,7 @@ export default function Transfer() {
     if (amt > Number(me.balance || 0)) return toast({ title: "Insufficient balance", variant: "destructive" });
 
     setBusy(true);
-    const { data: recipient } = await supabase.from("profiles").select("id, full_name, bloom_id" as any).eq("bloom_id" as any, code).maybeSingle();
+    const { data: recipient } = await (supabase as any).from("profiles").select("id, full_name, bloom_id").eq("bloom_id", code).maybeSingle();
     if (!recipient) { setBusy(false); return toast({ title: "Recipient not found", description: "No Bloom user has that ID.", variant: "destructive" }); }
     if ((recipient as any).id === me.id) { setBusy(false); return toast({ title: "Cannot send to yourself", variant: "destructive" }); }
 
