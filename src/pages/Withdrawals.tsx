@@ -299,6 +299,7 @@ const Withdrawals = () => {
         title="Withdrawal Requested"
         description="Your request is in review. Funds will be sent once approved."
       />
+      </PremiumGate>
     </AppShell>
   );
 };
