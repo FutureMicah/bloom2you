@@ -10,7 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { Megaphone, Send, Users, User as UserIcon } from "lucide-react";
+import { Megaphone, Send, Users, User as UserIcon, Pencil, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 
 interface Profile {
@@ -39,6 +40,10 @@ const AdminAnnouncements = () => {
   const [type, setType] = useState("info");
   const [sending, setSending] = useState(false);
   const [recent, setRecent] = useState<RecentNotif[]>([]);
+  const [editing, setEditing] = useState<RecentNotif | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editMessage, setEditMessage] = useState("");
+  const [editType, setEditType] = useState("info");
 
   useEffect(() => {
     (async () => {
@@ -108,6 +113,33 @@ const AdminAnnouncements = () => {
   const filtered = users.filter((u) =>
     (u.full_name || "").toLowerCase().includes(search.toLowerCase())
   );
+
+  const openEdit = (n: RecentNotif) => {
+    setEditing(n);
+    setEditTitle(n.title);
+    setEditMessage(n.message || "");
+    setEditType(n.type || "info");
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const { error } = await supabase
+      .from("notifications")
+      .update({ title: editTitle.trim(), message: editMessage.trim() || null, type: editType })
+      .eq("id", editing.id);
+    if (error) return toast({ title: "Update failed", description: error.message, variant: "destructive" });
+    toast({ title: "Announcement updated" });
+    setEditing(null);
+    loadRecent();
+  };
+
+  const remove = async (id: string) => {
+    if (!confirm("Delete this announcement? The recipient will no longer see it.")) return;
+    const { error } = await supabase.from("notifications").delete().eq("id", id);
+    if (error) return toast({ title: "Delete failed", description: error.message, variant: "destructive" });
+    toast({ title: "Announcement deleted" });
+    loadRecent();
+  };
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid lg:grid-cols-3 gap-6">
@@ -228,12 +260,52 @@ const AdminAnnouncements = () => {
                     <span>→ {r.profiles?.full_name || "Unknown"}</span>
                     <span>{new Date(r.created_at).toLocaleString()}</span>
                   </div>
+                  <div className="flex gap-1 mt-2">
+                    <Button size="sm" variant="outline" className="h-7 text-xs flex-1" onClick={() => openEdit(r)}>
+                      <Pencil className="w-3 h-3 mr-1" /> Edit
+                    </Button>
+                    <Button size="sm" variant="destructive" className="h-7 text-xs flex-1" onClick={() => remove(r.id)}>
+                      <Trash2 className="w-3 h-3 mr-1" /> Delete
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
           </ScrollArea>
         </CardContent>
       </Card>
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Edit Announcement</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Title</Label>
+              <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+            </div>
+            <div>
+              <Label>Message</Label>
+              <Textarea value={editMessage} onChange={(e) => setEditMessage(e.target.value)} rows={5} />
+            </div>
+            <div>
+              <Label>Type</Label>
+              <Select value={editType} onValueChange={setEditType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="info">Info</SelectItem>
+                  <SelectItem value="success">Success</SelectItem>
+                  <SelectItem value="warning">Warning</SelectItem>
+                  <SelectItem value="alert">Alert</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button onClick={saveEdit}>Save changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 };
