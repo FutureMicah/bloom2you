@@ -4,9 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowRightLeft, Check, X } from "lucide-react";
+import { ArrowRightLeft, Check, X, Eye, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface Row {
@@ -29,6 +30,9 @@ const AdminTransfers = () => {
   const [rows, setRows] = useState<Row[]>([]);
   const [filter, setFilter] = useState<string>("pending");
   const [adminNotes, setAdminNotes] = useState<Record<string, string>>({});
+  const [detail, setDetail] = useState<Row | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [balances, setBalances] = useState<{ sender?: number; recipient?: number }>({});
 
   const load = async () => {
     const { data, error } = await (supabase as any)
@@ -49,14 +53,31 @@ const AdminTransfers = () => {
   }, []);
 
   const decide = async (id: string, status: "approved" | "rejected") => {
+    setBusy(id);
     const { error } = await (supabase as any)
       .from("internal_transfers")
       .update({ status, admin_note: adminNotes[id] || null })
       .eq("id", id);
+    setBusy(null);
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
-    toast({ title: `Transfer ${status}` });
+    toast({ title: status === "approved" ? "Transfer approved · balances credited atomically" : "Transfer rejected" });
     setAdminNotes((p) => { const n = { ...p }; delete n[id]; return n; });
+    setDetail(null);
     load();
+  };
+
+  const openDetail = async (r: Row) => {
+    setDetail(r);
+    const { data } = await (supabase as any)
+      .from("profiles")
+      .select("id, balance")
+      .in("id", [r.sender_id, r.recipient_id]);
+    const map: any = {};
+    (data || []).forEach((p: any) => {
+      if (p.id === r.sender_id) map.sender = Number(p.balance || 0);
+      if (p.id === r.recipient_id) map.recipient = Number(p.balance || 0);
+    });
+    setBalances(map);
   };
 
   const filtered = filter === "all" ? rows : rows.filter((r) => r.status === filter);
@@ -112,22 +133,9 @@ const AdminTransfers = () => {
                     </TableCell>
                     <TableCell>
                       {r.status === "pending" ? (
-                        <div className="flex flex-col gap-1 min-w-[200px]">
-                          <Input
-                            placeholder="Optional note to sender"
-                            value={adminNotes[r.id] || ""}
-                            onChange={(e) => setAdminNotes((p) => ({ ...p, [r.id]: e.target.value }))}
-                            className="h-7 text-xs"
-                          />
-                          <div className="flex gap-1">
-                            <Button size="sm" className="h-7 flex-1" onClick={() => decide(r.id, "approved")}>
-                              <Check className="w-3 h-3 mr-1" /> Approve
-                            </Button>
-                            <Button size="sm" variant="destructive" className="h-7 flex-1" onClick={() => decide(r.id, "rejected")}>
-                              <X className="w-3 h-3 mr-1" /> Reject
-                            </Button>
-                          </div>
-                        </div>
+                        <Button size="sm" variant="outline" onClick={() => openDetail(r)}>
+                          <Eye className="w-3 h-3 mr-1" /> Review
+                        </Button>
                       ) : (
                         <span className="text-xs text-muted-foreground">{r.admin_note || "—"}</span>
                       )}
@@ -140,6 +148,60 @@ const AdminTransfers = () => {
           </div>
         </CardContent>
       </Card>
+
+      <Sheet open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
+        <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Transfer review</SheetTitle>
+          </SheetHeader>
+          {detail && (
+            <div className="mt-6 space-y-5 text-sm">
+              <div className="rounded-xl bg-muted/40 p-4 space-y-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">From</p>
+                  <p className="font-semibold">{detail.sender?.full_name || "—"}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{detail.sender?.bloom_id}</p>
+                  <p className="text-xs mt-1">Current balance: <span className="font-semibold">${(balances.sender ?? 0).toFixed(2)}</span></p>
+                </div>
+                <div className="border-t border-border/60 pt-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">To</p>
+                  <p className="font-semibold">{detail.recipient?.full_name || "—"}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{detail.recipient_bloom_id}</p>
+                  <p className="text-xs mt-1">Current balance: <span className="font-semibold">${(balances.recipient ?? 0).toFixed(2)}</span></p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><p className="text-xs text-muted-foreground">Amount</p><p className="font-bold text-lg">${Number(detail.amount).toFixed(2)} {detail.currency}</p></div>
+                <div><p className="text-xs text-muted-foreground">Requested</p><p className="text-xs">{new Date(detail.created_at).toLocaleString()}</p></div>
+                <div className="col-span-2"><p className="text-xs text-muted-foreground">Transaction ID</p><p className="font-mono text-xs break-all">{detail.id}</p></div>
+                {detail.note && <div className="col-span-2"><p className="text-xs text-muted-foreground">Sender note</p><p>{detail.note}</p></div>}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Admin note (optional)</label>
+                <Input
+                  placeholder="Reason shown to sender"
+                  value={adminNotes[detail.id] || ""}
+                  onChange={(e) => setAdminNotes((p) => ({ ...p, [detail.id]: e.target.value }))}
+                />
+              </div>
+              {(balances.sender ?? 0) < Number(detail.amount) && (
+                <p className="text-xs text-danger">⚠ Sender balance is below requested amount — approval will fail atomically.</p>
+              )}
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Approving locks both accounts, debits the sender, credits the recipient, and notifies both parties — all in one transaction. Any failure rolls the entire operation back.
+              </p>
+              <div className="flex gap-2 pt-2">
+                <Button className="flex-1" disabled={busy === detail.id} onClick={() => decide(detail.id, "approved")}>
+                  {busy === detail.id ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />} Approve
+                </Button>
+                <Button variant="destructive" className="flex-1" disabled={busy === detail.id} onClick={() => decide(detail.id, "rejected")}>
+                  <X className="w-4 h-4 mr-2" /> Reject
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </motion.div>
   );
 };

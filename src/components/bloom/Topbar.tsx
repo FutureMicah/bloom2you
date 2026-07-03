@@ -1,4 +1,4 @@
-import { Search, Bell, LogOut, Settings, User } from "lucide-react";
+import { Search, LogOut, User, Sun, Moon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +19,21 @@ export default function Topbar({
 }: { fullName?: string | null; isPremium?: boolean; isAdmin?: boolean }) {
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState("Welcome");
+  const [light, setLight] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("theme-light"));
 
   useEffect(() => {
     const h = new Date().getHours();
     setGreeting(h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
+    const stored = localStorage.getItem("bloom-theme");
+    if (stored === "light") { document.documentElement.classList.add("theme-light"); setLight(true); }
   }, []);
+
+  const toggleTheme = () => {
+    const next = !light;
+    document.documentElement.classList.toggle("theme-light", next);
+    localStorage.setItem("bloom-theme", next ? "light" : "dark");
+    setLight(next);
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -50,6 +60,9 @@ export default function Topbar({
           </div>
         </div>
         <NotificationsBell />
+        <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-xl" aria-label="Toggle theme">
+          {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="grid place-items-center h-10 w-10 rounded-xl bg-gradient-hero text-primary-foreground font-bold text-sm shadow-soft hover:shadow-elevated transition-shadow">

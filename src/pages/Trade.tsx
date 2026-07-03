@@ -7,7 +7,6 @@ import PriceChart from "@/components/exchange/PriceChart";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import SuccessDialog from "@/components/bloom/SuccessDialog";
-import PremiumGate from "@/components/bloom/PremiumGate";
 
 export default function Trade() {
   const { pair: routePair } = useParams();
@@ -57,7 +56,7 @@ export default function Trade() {
 
   return (
     <AppShell>
-      <PremiumGate feature="Advanced Trading">
+
       <div className="grid lg:grid-cols-[1fr_360px] gap-4 lg:gap-5">
         <div className="space-y-4 lg:space-y-5">
           <section className="rounded-3xl bg-card shadow-md p-3 sm:p-5">
@@ -115,7 +114,7 @@ export default function Trade() {
             : ""
         }
       />
-      </PremiumGate>
+
     </AppShell>
   );
 }

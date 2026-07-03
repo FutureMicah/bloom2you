@@ -10,7 +10,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Wallet, CheckCircle, Clock, XCircle } from "lucide-react";
 import { validateWalletAddress, getAddressExample } from "@/lib/walletValidation";
-import PremiumGate from "@/components/bloom/PremiumGate";
 
 interface Profile {
   balance: number;
@@ -156,7 +155,7 @@ const Withdrawals = () => {
 
   return (
     <AppShell>
-      <PremiumGate feature="Withdrawals">
+
       <div className="space-y-4 sm:space-y-6">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Withdraw Funds</h1>
@@ -299,7 +298,7 @@ const Withdrawals = () => {
         title="Withdrawal Requested"
         description="Your request is in review. Funds will be sent once approved."
       />
-      </PremiumGate>
+
     </AppShell>
   );
 };

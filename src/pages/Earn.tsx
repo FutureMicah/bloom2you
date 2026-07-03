@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useToast } from "@/hooks/use-toast";
 import { Sprout, Lock, Zap, TrendingUp } from "lucide-react";
 import { fmtNum } from "@/lib/format";
-import PremiumGate from "@/components/bloom/PremiumGate";
 
 type Product = {
   asset: string;
@@ -46,7 +45,7 @@ export default function Earn() {
 
   return (
     <AppShell>
-      <PremiumGate feature="Earn">
+
       <div className="space-y-6">
         <header className="rounded-3xl bg-gradient-hero text-primary-foreground p-6 sm:p-8 shadow-md">
           <div className="flex items-center gap-3 mb-3">
@@ -106,7 +105,7 @@ export default function Earn() {
           </div>
         </DialogContent>
       </Dialog>
-      </PremiumGate>
+
     </AppShell>
   );
 }
