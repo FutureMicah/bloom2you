@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Edit, Search } from "lucide-react";
+import { Crown, Edit, Search, Mail, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -29,6 +29,8 @@ const AdminUsers = () => {
   const [showBalanceConfirm, setShowBalanceConfirm] = useState(false);
   const [showPremiumConfirm, setShowPremiumConfirm] = useState(false);
   const [pendingPremiumUser, setPendingPremiumUser] = useState<{ id: string; status: boolean } | null>(null);
+  const [premiumBusy, setPremiumBusy] = useState<string | null>(null);
+  const [welcomeBusy, setWelcomeBusy] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -141,7 +143,7 @@ const AdminUsers = () => {
 
   const togglePremium = async () => {
     if (!pendingPremiumUser) return;
-
+    setPremiumBusy(pendingPremiumUser.id);
     try {
       const { id: userId, status: currentStatus } = pendingPremiumUser;
       const newStatus = !currentStatus;
@@ -159,7 +161,7 @@ const AdminUsers = () => {
       await logPremiumStatusChange(userId, currentStatus, newStatus);
 
       toast({
-        title: "Success",
+        title: newStatus ? "Premium granted ✓" : "Premium revoked",
         description: `Premium status ${newStatus ? "granted" : "revoked"}`,
       });
 
@@ -168,10 +170,23 @@ const AdminUsers = () => {
       setPendingPremiumUser(null);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Grant failed",
+        description: error.message || "Could not update premium status",
         variant: "destructive",
       });
+    } finally {
+      setPremiumBusy(null);
+    }
+  };
+
+  const resendWelcome = async (userId: string, name: string) => {
+    setWelcomeBusy(userId);
+    const { error } = await (supabase as any).rpc("admin_resend_welcome", { _user_id: userId });
+    setWelcomeBusy(null);
+    if (error) {
+      toast({ title: "Resend failed", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Welcome sent", description: `Notification delivered to ${name || "user"}.` });
     }
   };
 
@@ -268,9 +283,20 @@ const AdminUsers = () => {
                         <Button
                           size="sm"
                           variant={user.is_premium ? "destructive" : "default"}
+                          disabled={premiumBusy === user.id}
                           onClick={() => handlePremiumToggleClick(user.id, user.is_premium)}
                         >
+                          {premiumBusy === user.id && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}
                           {user.is_premium ? "Revoke" : "Grant"} Premium
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={welcomeBusy === user.id}
+                          onClick={() => resendWelcome(user.id, user.full_name)}
+                          title="Resend welcome notification"
+                        >
+                          {welcomeBusy === user.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />}
                         </Button>
                       </div>
                     </TableCell>
