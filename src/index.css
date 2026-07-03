@@ -6,97 +6,111 @@
 
 @layer base {
   :root {
-    /* === BLOOM — Light Luxury Finance Palette === */
-    /* Inspired by Bamboo, Willow, NerdWallet, Webull */
-    --bg-0: 150 30% 96%;            /* mint cream backdrop */
-    --bg-1: 0 0% 100%;              /* card white */
-    --bg-2: 220 25% 98%;            /* elevated surface */
+    /* === BLOOM WALLET — Neon Dark (default) === */
+    --bg-0: 120 15% 5%;              /* deep near-black green */
+    --bg-1: 120 12% 8%;              /* card surface */
+    --bg-2: 120 12% 11%;             /* elevated surface */
 
-    --background: 150 30% 96%;
-    --foreground: 222 47% 11%;      /* near-black for text */
+    --background: 120 15% 5%;
+    --foreground: 80 30% 92%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --card: 120 12% 8%;
+    --card-foreground: 80 30% 92%;
+    --popover: 120 12% 10%;
+    --popover-foreground: 80 30% 92%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 120 10% 14%;
+    --muted-foreground: 100 10% 60%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 152 76% 40%;
+    --border: 120 10% 18%;
+    --input: 120 10% 16%;
+    --ring: 79 100% 62%;
     --radius: 1.25rem;
 
-    /* Brand: deep emerald (Bamboo green) */
-    --primary: 152 76% 28%;          /* #0F7C46 */
-    --primary-glow: 152 84% 45%;     /* lighter emerald */
-    --primary-variant: 158 64% 52%;
-    --primary-foreground: 0 0% 100%;
+    /* Brand: neon lime */
+    --primary: 79 100% 62%;          /* #B6FF3C */
+    --primary-glow: 74 100% 72%;     /* #D4FF6A */
+    --primary-variant: 145 70% 55%;
+    --primary-foreground: 120 30% 8%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 120 10% 14%;
+    --secondary-foreground: 80 30% 92%;
 
-    --accent: 152 50% 94%;           /* mint chip */
-    --accent-foreground: 152 76% 22%;
+    --accent: 79 60% 20%;
+    --accent-foreground: 79 100% 75%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Surface glass for light theme */
-    --surface-glass: 0 0% 100% / 0.7;
+    --surface-glass: 120 12% 10% / 0.6;
     --glass-blur: 16px;
-    --glass-border: 220 14% 90% / 0.8;
+    --glass-border: 120 15% 25% / 0.5;
 
-    /* Premium gold (subtle for light) */
-    --premium-gold: 38 92% 50%;
-    --premium-glow: 45 100% 65%;
+    --premium-gold: 45 100% 60%;
+    --premium-glow: 50 100% 70%;
 
-    /* Status */
-    --success: 152 76% 36%;
-    --success-glow: 152 84% 50%;
+    --success: 145 70% 55%;
+    --success-glow: 145 80% 65%;
     --danger: 0 84% 60%;
     --danger-glow: 0 100% 70%;
     --warning: 38 92% 50%;
 
-    /* Charts (NerdWallet/Webull palette) */
-    --chart-1: 152 76% 36%;          /* emerald */
-    --chart-2: 217 91% 60%;          /* blue */
-    --chart-3: 38 92% 50%;           /* amber */
-    --chart-4: 280 65% 60%;          /* violet */
-    --chart-5: 0 84% 60%;            /* red */
+    --chart-1: 79 100% 62%;
+    --chart-2: 145 70% 55%;
+    --chart-3: 45 100% 60%;
+    --chart-4: 195 80% 60%;
+    --chart-5: 0 84% 60%;
 
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(152 76% 28%), hsl(152 84% 45%));
-    --gradient-mint: linear-gradient(135deg, hsl(150 60% 92%), hsl(152 50% 88%));
-    --gradient-dark-card: linear-gradient(135deg, hsl(222 47% 11%), hsl(222 47% 18%));
-    --gradient-gold: linear-gradient(135deg, hsl(38 92% 50%), hsl(45 100% 65%));
+    --gradient-hero: linear-gradient(135deg, hsl(79 100% 62%), hsl(145 70% 55%));
+    --gradient-mint: linear-gradient(135deg, hsl(120 15% 10%), hsl(79 60% 15%));
+    --gradient-dark-card: linear-gradient(135deg, hsl(120 15% 6%), hsl(120 12% 11%));
+    --gradient-gold: linear-gradient(135deg, hsl(45 100% 60%), hsl(50 100% 70%));
     --gradient-violet: linear-gradient(135deg, hsl(280 65% 60%), hsl(217 91% 60%));
 
-    /* Shadows — soft, layered */
-    --shadow-xs: 0 1px 2px hsl(220 30% 12% / 0.04);
-    --shadow-sm: 0 2px 8px hsl(220 30% 12% / 0.06);
-    --shadow-md: 0 8px 24px hsl(220 30% 12% / 0.08);
-    --shadow-lg: 0 20px 50px hsl(220 30% 12% / 0.12);
-    --shadow-glow: 0 12px 40px hsl(152 76% 36% / 0.25);
-    --shadow-gold: 0 12px 40px hsl(38 92% 50% / 0.25);
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.5);
+    --shadow-sm: 0 2px 12px hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 12px 32px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 24px 60px hsl(0 0% 0% / 0.6);
+    --shadow-glow: 0 0 40px hsl(79 100% 62% / 0.35);
+    --shadow-gold: 0 12px 40px hsl(45 100% 60% / 0.3);
 
     --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .dark {
-    /* Optional dark variant kept for components that opt-in */
-    --background: 222 47% 8%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --border: 217 33% 20%;
-    --primary: 152 84% 45%;
-    --primary-foreground: 222 47% 11%;
-    --surface-glass: 222 47% 11% / 0.6;
-    --glass-border: 217 33% 25% / 0.6;
+  /* === Opt-in: original Bloom Light-Luxury theme === */
+  .theme-light {
+    --bg-0: 150 30% 96%;
+    --bg-1: 0 0% 100%;
+    --bg-2: 220 25% 98%;
+    --background: 150 30% 96%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 152 76% 40%;
+    --primary: 152 76% 28%;
+    --primary-glow: 152 84% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --accent: 152 50% 94%;
+    --accent-foreground: 152 76% 22%;
+    --surface-glass: 0 0% 100% / 0.7;
+    --glass-border: 220 14% 90% / 0.8;
+    --success: 152 76% 36%;
+    --chart-1: 152 76% 36%;
+    --gradient-hero: linear-gradient(135deg, hsl(152 76% 28%), hsl(152 84% 45%));
+    --gradient-mint: linear-gradient(135deg, hsl(150 60% 92%), hsl(152 50% 88%));
+    --gradient-dark-card: linear-gradient(135deg, hsl(222 47% 11%), hsl(222 47% 18%));
+    --shadow-sm: 0 2px 8px hsl(220 30% 12% / 0.06);
+    --shadow-md: 0 8px 24px hsl(220 30% 12% / 0.08);
+    --shadow-lg: 0 20px 50px hsl(220 30% 12% / 0.12);
+    --shadow-glow: 0 12px 40px hsl(152 76% 36% / 0.25);
   }
 }
 
