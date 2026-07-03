@@ -44,6 +44,72 @@ export type Database = {
         }
         Relationships: []
       }
+      address_blacklist: {
+        Row: {
+          address: string
+          asset_symbol: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          address: string
+          asset_symbol?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          address?: string
+          asset_symbol?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      address_book: {
+        Row: {
+          address: string
+          asset_symbol: string
+          created_at: string
+          id: string
+          is_favorite: boolean
+          label: string
+          memo: string | null
+          network: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          asset_symbol: string
+          created_at?: string
+          id?: string
+          is_favorite?: boolean
+          label: string
+          memo?: string | null
+          network?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          asset_symbol?: string
+          created_at?: string
+          id?: string
+          is_favorite?: boolean
+          label?: string
+          memo?: string | null
+          network?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_ui_settings: {
         Row: {
           id: string
@@ -222,6 +288,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      fee_config: {
+        Row: {
+          id: string
+          max_withdrawal: number
+          min_withdrawal: number
+          scope: string
+          swap_fee_pct: number
+          updated_at: string
+          withdrawal_fee: number
+        }
+        Insert: {
+          id?: string
+          max_withdrawal?: number
+          min_withdrawal?: number
+          scope: string
+          swap_fee_pct?: number
+          updated_at?: string
+          withdrawal_fee?: number
+        }
+        Update: {
+          id?: string
+          max_withdrawal?: number
+          min_withdrawal?: number
+          scope?: string
+          swap_fee_pct?: number
+          updated_at?: string
+          withdrawal_fee?: number
+        }
+        Relationships: []
       }
       goals: {
         Row: {
@@ -1489,6 +1585,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_resend_welcome: { Args: { _user_id: string }; Returns: undefined }
       generate_bloom_id: { Args: never; Returns: string }
       has_role: {
         Args: {
