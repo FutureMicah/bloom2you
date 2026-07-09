@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Edit, Search, Mail, Loader2 } from "lucide-react";
+import { Crown, Edit, Search, Mail, Loader2, UserCog } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -19,6 +19,10 @@ interface Profile {
   is_premium: boolean;
   created_at: string;
   referral_code: string;
+  phone?: string | null;
+  bloom_id?: string | null;
+  kyc_status?: string | null;
+  premium_expires?: string | null;
 }
 
 const AdminUsers = () => {
@@ -31,6 +35,9 @@ const AdminUsers = () => {
   const [pendingPremiumUser, setPendingPremiumUser] = useState<{ id: string; status: boolean } | null>(null);
   const [premiumBusy, setPremiumBusy] = useState<string | null>(null);
   const [welcomeBusy, setWelcomeBusy] = useState<string | null>(null);
+  const [fullEditUser, setFullEditUser] = useState<Profile | null>(null);
+  const [fullEditForm, setFullEditForm] = useState<any>({});
+  const [fullBusy, setFullBusy] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -190,6 +197,43 @@ const AdminUsers = () => {
     }
   };
 
+  const openFullEdit = (user: Profile) => {
+    setFullEditUser(user);
+    setFullEditForm({
+      full_name: user.full_name || "",
+      phone: user.phone || "",
+      bloom_id: user.bloom_id || "",
+      kyc_status: user.kyc_status || "pending",
+      is_premium: !!user.is_premium,
+      balance: Number(user.balance || 0),
+      premium_expires: user.premium_expires ? user.premium_expires.slice(0, 10) : "",
+    });
+  };
+
+  const saveFullEdit = async () => {
+    if (!fullEditUser) return;
+    setFullBusy(true);
+    const payload: any = {
+      full_name: fullEditForm.full_name?.trim() || null,
+      phone: fullEditForm.phone?.trim() || null,
+      bloom_id: fullEditForm.bloom_id?.trim() || null,
+      kyc_status: fullEditForm.kyc_status,
+      is_premium: !!fullEditForm.is_premium,
+      balance: Number(fullEditForm.balance) || 0,
+      premium_expires: fullEditForm.premium_expires ? new Date(fullEditForm.premium_expires).toISOString() : null,
+    };
+    const { error } = await supabase.from("profiles").update(payload).eq("id", fullEditUser.id);
+    setFullBusy(false);
+    if (error) {
+      toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      return;
+    }
+    await logBalanceChange(fullEditUser.id, Number(fullEditUser.balance || 0), payload.balance, "Full admin profile edit");
+    toast({ title: "Account updated", description: `${payload.full_name || "User"} saved.` });
+    setFullEditUser(null);
+    fetchUsers();
+  };
+
   const filteredUsers = users.filter(user =>
     user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.referral_code?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -298,6 +342,14 @@ const AdminUsers = () => {
                         >
                           {welcomeBusy === user.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />}
                         </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openFullEdit(user)}
+                          title="Edit full account"
+                        >
+                          <UserCog className="w-3 h-3" />
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -307,6 +359,35 @@ const AdminUsers = () => {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={!!fullEditUser} onOpenChange={(o) => !o && setFullEditUser(null)}>
+        <DialogContent className="glass-panel max-w-lg">
+          <DialogHeader><DialogTitle>Edit Account · {fullEditUser?.full_name}</DialogTitle></DialogHeader>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2"><Label>Full name</Label><Input value={fullEditForm.full_name || ""} onChange={(e) => setFullEditForm((f: any) => ({ ...f, full_name: e.target.value }))} /></div>
+            <div><Label>Phone</Label><Input value={fullEditForm.phone || ""} onChange={(e) => setFullEditForm((f: any) => ({ ...f, phone: e.target.value }))} /></div>
+            <div><Label>Bloom ID</Label><Input value={fullEditForm.bloom_id || ""} onChange={(e) => setFullEditForm((f: any) => ({ ...f, bloom_id: e.target.value }))} /></div>
+            <div><Label>Balance (USD)</Label><Input type="number" step="0.01" value={fullEditForm.balance ?? 0} onChange={(e) => setFullEditForm((f: any) => ({ ...f, balance: e.target.value }))} /></div>
+            <div>
+              <Label>KYC status</Label>
+              <select className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm" value={fullEditForm.kyc_status || "pending"} onChange={(e) => setFullEditForm((f: any) => ({ ...f, kyc_status: e.target.value }))}>
+                <option value="pending">pending</option>
+                <option value="approved">approved</option>
+                <option value="rejected">rejected</option>
+                <option value="not_submitted">not_submitted</option>
+              </select>
+            </div>
+            <div className="col-span-2 flex items-center gap-3 pt-1">
+              <input id="prem" type="checkbox" checked={!!fullEditForm.is_premium} onChange={(e) => setFullEditForm((f: any) => ({ ...f, is_premium: e.target.checked }))} />
+              <Label htmlFor="prem" className="!m-0">Premium</Label>
+              <div className="flex-1"><Label className="text-xs">Premium expires</Label><Input type="date" value={fullEditForm.premium_expires || ""} onChange={(e) => setFullEditForm((f: any) => ({ ...f, premium_expires: e.target.value }))} /></div>
+            </div>
+          </div>
+          <Button onClick={saveFullEdit} disabled={fullBusy} className="w-full mt-2">
+            {fullBusy && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}Save changes
+          </Button>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 };

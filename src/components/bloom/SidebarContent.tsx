@@ -43,6 +43,7 @@ const sections = [
       { to: "/send", icon: ArrowUpFromLine, label: "Withdraw" },
       { to: "/transfer", icon: Send, label: "Bloom Transfer" },
       { to: "/history", icon: History, label: "History" },
+      { to: "/activity", icon: History, label: "Activity" },
       { to: "/alerts", icon: Bell, label: "Price Alerts" },
     ],
   },

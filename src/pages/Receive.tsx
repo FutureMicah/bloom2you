@@ -3,9 +3,10 @@ import AppShell from "@/components/bloom/AppShell";
 import { useAssets } from "@/lib/marketData";
 import { supabase } from "@/integrations/supabase/client";
 import { QRCodeSVG } from "qrcode.react";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, BookPlus, ArrowDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import SuccessDialog from "@/components/bloom/SuccessDialog";
+import { formatDistanceToNow } from "date-fns";
 
 function genAddr(symbol: string) {
   const r = crypto.getRandomValues(new Uint8Array(20));
@@ -21,6 +22,8 @@ export default function Receive() {
   const [address, setAddress] = useState("");
   const [copied, setCopied] = useState(false);
   const [success, setSuccess] = useState<null | { kind: "copied" | "generated" }>(null);
+  const [incoming, setIncoming] = useState<any[]>([]);
+  const [bookLabel, setBookLabel] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -34,6 +37,25 @@ export default function Receive() {
       setSuccess({ kind: "generated" });
     })();
   }, [asset]);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from("deposits").select("id, amount, currency, status, created_at, tx_hash").eq("user_id", user.id).eq("currency", asset).order("created_at", { ascending: false }).limit(10);
+      setIncoming(data || []);
+    })();
+  }, [asset]);
+
+  const saveToBook = async () => {
+    if (!bookLabel.trim()) return toast.error("Give it a label first");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await (supabase as any).from("address_book").insert({ user_id: user.id, label: bookLabel.trim(), asset_symbol: asset, network: "native", address, memo: null, is_favorite: false });
+    if (error) return toast.error(error.message);
+    toast.success("Saved to address book");
+    setBookLabel("");
+  };
 
   const copy = () => {
     navigator.clipboard.writeText(address);
@@ -68,9 +90,31 @@ export default function Receive() {
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-2">Send only {asset} to this address. Other assets may be lost.</p>
               </div>
+                <div>
+                  <label className="text-xs text-muted-foreground">Save to address book</label>
+                  <div className="mt-1 flex gap-2">
+                    <input value={bookLabel} onChange={(e) => setBookLabel(e.target.value)} placeholder="e.g. My cold wallet" className="flex-1 rounded-xl bg-muted px-3 py-2 text-sm outline-none" />
+                    <button onClick={saveToBook} className="h-9 px-3 rounded-xl bg-foreground text-background text-xs font-semibold flex items-center gap-1"><BookPlus className="h-3 w-3" /> Save</button>
+                  </div>
+                </div>
             </>
           )}
         </div>
+          <div className="rounded-3xl bg-card shadow-md p-4 sm:p-6">
+            <h2 className="text-sm font-bold flex items-center gap-2 mb-3"><ArrowDownLeft className="h-4 w-4 text-primary" /> Recent incoming {asset}</h2>
+            {incoming.length === 0 && <p className="text-xs text-muted-foreground">No incoming {asset} deposits yet.</p>}
+            <ul className="divide-y divide-border/50">
+              {incoming.map((d) => (
+                <li key={d.id} className="flex items-center justify-between py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold num-tabular">+{Number(d.amount).toFixed(8)} {d.currency}</p>
+                    <p className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(d.created_at), { addSuffix: true })} · {d.status}</p>
+                  </div>
+                  {d.tx_hash && <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[40%]">{d.tx_hash.slice(0,10)}…</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
       </div>
       <SuccessDialog
         open={!!success}

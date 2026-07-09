@@ -17,20 +17,24 @@ export default function Wallet() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
+    let channel: any;
     let userId: string | null = null;
     const load = async () => {
-      const { data } = await supabase.from("wallet_balances").select("asset_symbol, available");
+      if (!userId) return;
+      const { data } = await supabase
+        .from("wallet_balances")
+        .select("asset_symbol, available")
+        .eq("user_id", userId);
       const m: Record<string, number> = {};
       (data || []).forEach((r: any) => (m[r.asset_symbol] = Number(r.available)));
       setBalances(m);
     };
-    load();
 
-    let channel: any;
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       userId = user?.id ?? null;
       if (!userId) return;
+      await load();
       channel = supabase
         .channel("wallet-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "wallet_balances", filter: `user_id=eq.${userId}` }, load)
