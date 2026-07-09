@@ -35,9 +35,7 @@ const Index = () => {
       <section className="container mx-auto px-4 lg:px-8 pt-12 lg:pt-20 pb-12">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <span className="pill pill-success mb-5">
-              <Sparkles className="h-3 w-3" /> Powered by Bloom AI
-            </span>
+            <span className="pill pill-success mb-5">Powered by Bloom AI</span>
             <h1 className="font-display text-5xl lg:text-7xl font-extrabold tracking-tight leading-[1.05]">
               Grow your money,{" "}
               <span className="text-primary">like nature intended.</span>
