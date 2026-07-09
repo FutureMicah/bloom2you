@@ -23,6 +23,8 @@ import AdminAuditLogs from "@/components/admin/AdminAuditLogs";
 import AdminLiveChat from "@/components/admin/AdminLiveChat";
 import AdminAnnouncements from "@/components/admin/AdminAnnouncements";
 import AdminTransfers from "@/components/admin/AdminTransfers";
+import AdminFeeConfig from "@/components/admin/AdminFeeConfig";
+import AdminBlacklist from "@/components/admin/AdminBlacklist";
 import { motion } from "framer-motion";
 
 const AdminPanel = () => {
@@ -79,6 +81,8 @@ const AdminPanel = () => {
               <TabsTrigger value="chat" className="text-xs">Live Chat</TabsTrigger>
               <TabsTrigger value="announcements" className="text-xs">Announcements</TabsTrigger>
               <TabsTrigger value="transfers" className="text-xs">Transfers</TabsTrigger>
+              <TabsTrigger value="fees" className="text-xs">Fees</TabsTrigger>
+              <TabsTrigger value="blacklist" className="text-xs">Blacklist</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
             </div>
@@ -157,6 +161,14 @@ const AdminPanel = () => {
 
             <TabsContent value="transfers" className="space-y-4">
               <AdminTransfers />
+            </TabsContent>
+
+            <TabsContent value="fees" className="space-y-4">
+              <AdminFeeConfig />
+            </TabsContent>
+
+            <TabsContent value="blacklist" className="space-y-4">
+              <AdminBlacklist />
             </TabsContent>
 
             <TabsContent value="settings" className="space-y-4">
