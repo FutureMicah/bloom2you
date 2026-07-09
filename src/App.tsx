@@ -17,6 +17,7 @@ import Swap from "./pages/Swap";
 import Send from "./pages/Send";
 import Receive from "./pages/Receive";
 import History from "./pages/History";
+import Activity from "./pages/Activity";
 import Alerts from "./pages/Alerts";
 import Orders from "./pages/Orders";
 import Earn from "./pages/Earn";
@@ -81,6 +82,7 @@ const App = () => {
             <Route path="/send" element={session ? <Send /> : <Navigate to="/auth" />} />
             <Route path="/receive" element={session ? <Receive /> : <Navigate to="/auth" />} />
             <Route path="/history" element={session ? <History /> : <Navigate to="/auth" />} />
+            <Route path="/activity" element={session ? <Activity /> : <Navigate to="/auth" />} />
             <Route path="/alerts" element={session ? <Alerts /> : <Navigate to="/auth" />} />
             <Route path="/orders" element={session ? <Orders /> : <Navigate to="/auth" />} />
             <Route path="/earn" element={session ? <Earn /> : <Navigate to="/auth" />} />
