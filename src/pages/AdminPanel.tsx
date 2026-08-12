@@ -10,6 +10,7 @@ import AdminInvestmentPlans from "@/components/admin/AdminInvestmentPlans";
 import AdminInvestments from "@/components/admin/AdminInvestments";
 import AdminPaymentGateways from "@/components/admin/AdminPaymentGateways";
 import AdminPremiumPlans from "@/components/admin/AdminPremiumPlans";
+import AdminPromoCodes from "@/components/admin/AdminPromoCodes";
 import AdminKYC from "@/components/admin/AdminKYC";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminAnalytics from "@/components/admin/AdminAnalytics";
@@ -70,6 +71,7 @@ const AdminPanel = () => {
               <TabsTrigger value="plans" className="text-xs">Plans</TabsTrigger>
               <TabsTrigger value="gateways" className="text-xs">Gateways</TabsTrigger>
               <TabsTrigger value="premium" className="text-xs">Premium</TabsTrigger>
+             <TabsTrigger value="promos" className="text-xs">Promos</TabsTrigger>
               <TabsTrigger value="kyc" className="text-xs">KYC</TabsTrigger>
               <TabsTrigger value="tokens" className="text-xs">Tokens</TabsTrigger>
               <TabsTrigger value="trading" className="text-xs">Trading</TabsTrigger>
@@ -117,6 +119,10 @@ const AdminPanel = () => {
 
             <TabsContent value="premium" className="space-y-4">
               <AdminPremiumPlans />
+           </TabsContent>
+
+           <TabsContent value="promos" className="space-y-4">
+             <AdminPromoCodes />
             </TabsContent>
 
             <TabsContent value="kyc" className="space-y-4">
