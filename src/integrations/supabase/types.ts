@@ -1046,6 +1046,42 @@ export type Database = {
           },
         ]
       }
+      promo_codes: {
+        Row: {
+          bonus_amount: number
+          code: string
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          min_investment: number
+          updated_at: string
+        }
+        Insert: {
+          bonus_amount?: number
+          code: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          min_investment?: number
+          updated_at?: string
+        }
+        Update: {
+          bonus_amount?: number
+          code?: string
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          min_investment?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       referral_tiers: {
         Row: {
           commission_percent: number
@@ -1423,6 +1459,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_promos: {
+        Row: {
+          bonus_amount: number
+          created_at: string
+          credited_at: string | null
+          id: string
+          min_investment: number
+          promo_code: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bonus_amount?: number
+          created_at?: string
+          credited_at?: string | null
+          id?: string
+          min_investment?: number
+          promo_code: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bonus_amount?: number
+          created_at?: string
+          credited_at?: string | null
+          id?: string
+          min_investment?: number
+          promo_code?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
