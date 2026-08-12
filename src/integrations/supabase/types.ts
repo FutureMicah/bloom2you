@@ -424,33 +424,48 @@ export type Database = {
       investment_plans: {
         Row: {
           created_at: string | null
+          description: string | null
           duration_days: number
           id: string
+          is_featured: boolean
+          management_fee_pct: number
           max_amount: number
           min_amount: number
           name: string
+          payout_frequency: string
+          risk_level: string
           roi_percent: number
           status: boolean | null
           updated_at: string | null
         }
         Insert: {
           created_at?: string | null
+          description?: string | null
           duration_days: number
           id?: string
+          is_featured?: boolean
+          management_fee_pct?: number
           max_amount: number
           min_amount: number
           name: string
+          payout_frequency?: string
+          risk_level?: string
           roi_percent: number
           status?: boolean | null
           updated_at?: string | null
         }
         Update: {
           created_at?: string | null
+          description?: string | null
           duration_days?: number
           id?: string
+          is_featured?: boolean
+          management_fee_pct?: number
           max_amount?: number
           min_amount?: number
           name?: string
+          payout_frequency?: string
+          risk_level?: string
           roi_percent?: number
           status?: boolean | null
           updated_at?: string | null
@@ -1658,6 +1673,10 @@ export type Database = {
     }
     Functions: {
       admin_resend_welcome: { Args: { _user_id: string }; Returns: undefined }
+      create_investment: {
+        Args: { _amount: number; _plan_id: string }
+        Returns: string
+      }
       generate_bloom_id: { Args: never; Returns: string }
       has_role: {
         Args: {

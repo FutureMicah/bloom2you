@@ -12,6 +12,7 @@ import {
   Bell,
   ClipboardList,
   Sprout,
+  Briefcase,
   Gift,
   User,
   Shield,
@@ -34,6 +35,7 @@ const sections = [
       { to: "/swap", icon: ArrowLeftRight, label: "Convert / Swap" },
       { to: "/orders", icon: ClipboardList, label: "Orders" },
       { to: "/earn", icon: Sprout, label: "Earn" },
+      { to: "/invest", icon: Briefcase, label: "Managed Packages" },
     ],
   },
   {

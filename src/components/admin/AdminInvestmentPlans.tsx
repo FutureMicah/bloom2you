@@ -19,6 +19,11 @@ interface InvestmentPlan {
   roi_percent: number;
   duration_days: number;
   status: boolean;
+  description?: string | null;
+  risk_level?: string | null;
+  management_fee_pct?: number | null;
+  payout_frequency?: string | null;
+  is_featured?: boolean | null;
 }
 
 const AdminInvestmentPlans = () => {
@@ -32,6 +37,11 @@ const AdminInvestmentPlans = () => {
     roi_percent: "",
     duration_days: "",
     status: true,
+    description: "",
+    risk_level: "moderate",
+    management_fee_pct: "0",
+    payout_frequency: "end_of_term",
+    is_featured: false,
   });
   const { toast } = useToast();
 
@@ -66,6 +76,11 @@ const AdminInvestmentPlans = () => {
         roi_percent: Number(formData.roi_percent),
         duration_days: Number(formData.duration_days),
         status: formData.status,
+        description: formData.description || null,
+        risk_level: formData.risk_level || "moderate",
+        management_fee_pct: Number(formData.management_fee_pct || 0),
+        payout_frequency: formData.payout_frequency || "end_of_term",
+        is_featured: formData.is_featured,
       };
 
       if (editingPlan) {
@@ -132,6 +147,11 @@ const AdminInvestmentPlans = () => {
       roi_percent: "",
       duration_days: "",
       status: true,
+      description: "",
+      risk_level: "moderate",
+      management_fee_pct: "0",
+      payout_frequency: "end_of_term",
+      is_featured: false,
     });
     setEditingPlan(null);
   };
@@ -145,6 +165,11 @@ const AdminInvestmentPlans = () => {
       roi_percent: plan.roi_percent.toString(),
       duration_days: plan.duration_days.toString(),
       status: plan.status,
+      description: plan.description || "",
+      risk_level: plan.risk_level || "moderate",
+      management_fee_pct: String(plan.management_fee_pct ?? 0),
+      payout_frequency: plan.payout_frequency || "end_of_term",
+      is_featured: !!plan.is_featured,
     });
     setIsDialogOpen(true);
   };
@@ -221,6 +246,66 @@ const AdminInvestmentPlans = () => {
                         onChange={(e) => setFormData({ ...formData, duration_days: e.target.value })}
                         className="glass-panel"
                       />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="description">Description</Label>
+                    <Input
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      placeholder="What this managed package does"
+                      className="glass-panel"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="risk_level">Risk level</Label>
+                      <select
+                        id="risk_level"
+                        value={formData.risk_level}
+                        onChange={(e) => setFormData({ ...formData, risk_level: e.target.value })}
+                        className="w-full h-10 rounded-md bg-muted px-3 text-sm"
+                      >
+                        <option value="conservative">Conservative</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="aggressive">Aggressive</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="management_fee_pct">Management fee (%)</Label>
+                      <Input
+                        id="management_fee_pct"
+                        type="number"
+                        step="0.01"
+                        value={formData.management_fee_pct}
+                        onChange={(e) => setFormData({ ...formData, management_fee_pct: e.target.value })}
+                        className="glass-panel"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 items-end">
+                    <div>
+                      <Label htmlFor="payout_frequency">Payout</Label>
+                      <select
+                        id="payout_frequency"
+                        value={formData.payout_frequency}
+                        onChange={(e) => setFormData({ ...formData, payout_frequency: e.target.value })}
+                        className="w-full h-10 rounded-md bg-muted px-3 text-sm"
+                      >
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="end_of_term">End of term</option>
+                      </select>
+                    </div>
+                    <div className="flex items-center space-x-2 pb-2">
+                      <Switch
+                        id="is_featured"
+                        checked={formData.is_featured}
+                        onCheckedChange={(checked) => setFormData({ ...formData, is_featured: checked })}
+                      />
+                      <Label htmlFor="is_featured">Featured</Label>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">

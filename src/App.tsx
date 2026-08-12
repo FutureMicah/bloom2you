@@ -21,6 +21,7 @@ import Activity from "./pages/Activity";
 import Alerts from "./pages/Alerts";
 import Orders from "./pages/Orders";
 import Earn from "./pages/Earn";
+import Invest from "./pages/Invest";
 import Referrals from "./pages/Referrals";
 import Profile from "./pages/Profile";
 import Security from "./pages/Security";
@@ -86,6 +87,7 @@ const App = () => {
             <Route path="/alerts" element={session ? <Alerts /> : <Navigate to="/auth" />} />
             <Route path="/orders" element={session ? <Orders /> : <Navigate to="/auth" />} />
             <Route path="/earn" element={session ? <Earn /> : <Navigate to="/auth" />} />
+            <Route path="/invest" element={session ? <Invest /> : <Navigate to="/auth" />} />
             <Route path="/referrals" element={session ? <Referrals /> : <Navigate to="/auth" />} />
             <Route path="/profile" element={session ? <Profile /> : <Navigate to="/auth" />} />
             <Route path="/security" element={session ? <Security /> : <Navigate to="/auth" />} />
