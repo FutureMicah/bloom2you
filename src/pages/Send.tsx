@@ -7,7 +7,7 @@ import SuccessDialog from "@/components/bloom/SuccessDialog";
 import { validateWalletAddress, getAddressExample } from "@/lib/walletValidation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, QrCode, ClipboardPaste } from "lucide-react";
 
 export default function Send() {
   const { data: assets = [] } = useAssets();
@@ -19,6 +19,8 @@ export default function Send() {
   const [success, setSuccess] = useState<{ amount: string; asset: string } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [addressError, setAddressError] = useState<string | null>(null);
+  const [amountError, setAmountError] = useState<string | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -38,15 +40,54 @@ export default function Send() {
   }, [address, asset]);
 
   const openConfirm = async () => {
-    if (!address || !amount) return toast.error("Fill all fields");
+    setAddressError(null);
+    setAmountError(null);
+    const focusAddress = () => document.getElementById("send-address")?.focus();
+    const focusAmount = () => document.getElementById("send-amount")?.focus();
+
+    if (!address.trim()) {
+      setAddressError("Recipient address is required");
+      focusAddress();
+      return toast.error("Recipient address is required");
+    }
     const v = validateWalletAddress(address, asset);
-    if (!v.isValid) return toast.error(v.error || "Invalid address");
-    if (Number(amount) <= 0) return toast.error("Amount must be positive");
-    if ((balances[asset] || 0) < Number(amount)) return toast.error("Insufficient balance");
+    if (!v.isValid) {
+      const msg = v.error || `That does not look like a valid ${asset} address. Example: ${getAddressExample(asset)}`;
+      setAddressError(msg);
+      focusAddress();
+      return toast.error(msg);
+    }
+    if (!amount || Number(amount) <= 0) {
+      setAmountError("Enter an amount greater than zero");
+      focusAmount();
+      return toast.error("Enter an amount greater than zero");
+    }
+    if ((balances[asset] || 0) < Number(amount)) {
+      const msg = `Insufficient balance — you have ${(balances[asset] || 0).toFixed(8)} ${asset}`;
+      setAmountError(msg);
+      focusAmount();
+      return toast.error(msg);
+    }
     // check blacklist
     const { data: blk } = await (supabase as any).from("address_blacklist").select("id").eq("address", address.trim()).limit(1);
-    if (blk && blk.length) return toast.error("This address is blocked by admin");
+    if (blk && blk.length) {
+      setAddressError("This address is blocked by the compliance team");
+      focusAddress();
+      return toast.error("This address is blocked by admin");
+    }
     setConfirmOpen(true);
+  };
+
+  const pasteAddress = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) return toast.error("Clipboard is empty");
+      setAddress(text.trim());
+      setScanOpen(false);
+      toast.success("Address pasted");
+    } catch {
+      toast.error("Clipboard unavailable — type the address manually");
+    }
   };
 
   const submit = async () => {
@@ -77,12 +118,18 @@ export default function Send() {
           </div>
           <div>
             <label className="text-xs text-muted-foreground">Recipient address</label>
-            <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={getAddressExample(asset)} className={`w-full mt-1 rounded-xl bg-muted px-4 py-3 font-mono text-sm outline-none ${addressError ? "ring-2 ring-danger" : ""}`} />
+            <div className="flex gap-2 mt-1">
+              <input id="send-address" value={address} onChange={(e) => { setAddress(e.target.value); setAddressError(null); }} placeholder={getAddressExample(asset)} className={`flex-1 min-w-0 rounded-xl bg-muted px-4 py-3 font-mono text-sm outline-none ${addressError ? "ring-2 ring-danger" : ""}`} />
+              <button type="button" onClick={() => setScanOpen(true)} aria-label="Scan QR code" className="shrink-0 px-3 rounded-xl bg-muted hover:bg-accent transition-colors">
+                <QrCode className="h-4 w-4" />
+              </button>
+            </div>
             {addressError && <p className="text-[11px] text-danger mt-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3" />{addressError}</p>}
           </div>
           <div>
             <label className="text-xs text-muted-foreground">Amount</label>
-            <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" placeholder="0.00" className="w-full mt-1 rounded-xl bg-muted px-4 py-3 font-semibold num-tabular outline-none" />
+            <input id="send-amount" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountError(null); }} type="number" placeholder="0.00" className={`w-full mt-1 rounded-xl bg-muted px-4 py-3 font-semibold num-tabular outline-none ${amountError ? "ring-2 ring-danger" : ""}`} />
+            {amountError && <p className="text-[11px] text-danger mt-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3" />{amountError}</p>}
           </div>
           <button disabled={busy} onClick={openConfirm} className="w-full py-3.5 rounded-2xl bg-foreground text-background font-bold disabled:opacity-50">{busy ? "Sending…" : "Review & Send"}</button>
         </div>
@@ -100,6 +147,24 @@ export default function Send() {
           <div className="flex gap-2 pt-2">
             <Button variant="outline" onClick={() => setConfirmOpen(false)} className="flex-1">Cancel</Button>
             <Button onClick={submit} disabled={busy} className="flex-1">Confirm & Send</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={scanOpen} onOpenChange={setScanOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add recipient address</DialogTitle></DialogHeader>
+          <div className="space-y-3 text-sm">
+            <p className="text-muted-foreground text-xs">
+              Camera scanning isn't available on this device or was blocked. Paste the address from your clipboard or type it manually — we validate the format for {asset} before sending.
+            </p>
+            <Button onClick={pasteAddress} className="w-full"><ClipboardPaste className="h-4 w-4 mr-2" />Paste from clipboard</Button>
+            <input
+              value={address}
+              onChange={(e) => { setAddress(e.target.value); setAddressError(null); }}
+              placeholder={getAddressExample(asset)}
+              className="w-full rounded-xl bg-muted px-4 py-3 font-mono text-xs outline-none"
+            />
+            <Button variant="outline" className="w-full" onClick={() => setScanOpen(false)}>Done</Button>
           </div>
         </DialogContent>
       </Dialog>
