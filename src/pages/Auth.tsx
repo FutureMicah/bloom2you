@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ const authSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   fullName: z.string().min(2, "Name must be at least 2 characters").optional(),
+  referralCode: z.string().trim().max(32, "Referral code is too long").optional(),
+  promoCode: z.string().trim().max(32, "Promo code is too long").optional(),
 });
 
 const Auth = () => {
@@ -22,6 +24,9 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [promoInfo, setPromoInfo] = useState<{ ok: boolean; msg: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [readyTimeout, setReadyTimeout] = useState(false);
@@ -31,6 +36,7 @@ const Auth = () => {
   const [showDebug, setShowDebug] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const startedAt = useRef<number>(Date.now());
 
   const log = (msg: string) => {
@@ -40,6 +46,52 @@ const Auth = () => {
     console.log("[auth]", line);
     setDebugLogs((prev) => [...prev.slice(-40), line]);
   };
+
+  // Prefill referral / promo codes from the URL (?ref=CODE&promo=GET500)
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    const promo = searchParams.get("promo");
+    if (ref) {
+      setReferralCode(ref);
+      setIsLogin(false);
+    }
+    if (promo) {
+      setPromoCode(promo.toUpperCase());
+      setIsLogin(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Live-validate the promo code against the database
+  useEffect(() => {
+    const code = promoCode.trim().toUpperCase();
+    if (!code) {
+      setPromoInfo(null);
+      return;
+    }
+    let active = true;
+    const t = window.setTimeout(async () => {
+      const { data } = await supabase
+        .from("promo_codes")
+        .select("code, bonus_amount, min_investment, is_active, expires_at")
+        .eq("code", code)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (!active) return;
+      if (!data || (data.expires_at && new Date(data.expires_at) < new Date())) {
+        setPromoInfo({ ok: false, msg: "Promo code not recognised" });
+      } else {
+        setPromoInfo({
+          ok: true,
+          msg: `$${Number(data.bonus_amount).toLocaleString()} bonus after you invest $${Number(data.min_investment).toLocaleString()}`,
+        });
+      }
+    }, 350);
+    return () => {
+      active = false;
+      clearTimeout(t);
+    };
+  }, [promoCode]);
 
   // Session readiness + redirect-when-confirmed
   useEffect(() => {
@@ -118,6 +170,8 @@ const Auth = () => {
         email,
         password,
         fullName: isLogin ? undefined : fullName,
+        referralCode: isLogin ? undefined : referralCode,
+        promoCode: isLogin ? undefined : promoCode,
       });
 
       if (!validation.success) {
@@ -148,6 +202,8 @@ const Auth = () => {
           options: {
             data: {
               full_name: fullName,
+              referral_code: referralCode.trim() || null,
+              promo_code: promoCode.trim().toUpperCase() || null,
             },
             emailRedirectTo: `${window.location.origin}/dashboard`,
           },
@@ -318,6 +374,42 @@ const Auth = () => {
                 className="h-12 rounded-xl bg-muted/60 border-0"
               />
             </div>
+
+            {!isLogin && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="referralCode">Referral code <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Input
+                    id="referralCode"
+                    type="text"
+                    placeholder="Friend's code or Bloom ID"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value)}
+                    disabled={loading}
+                    maxLength={32}
+                    className="h-12 rounded-xl bg-muted/60 border-0"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="promoCode">Promo code <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Input
+                    id="promoCode"
+                    type="text"
+                    placeholder="e.g. GET500"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                    disabled={loading}
+                    maxLength={32}
+                    className="h-12 rounded-xl bg-muted/60 border-0 uppercase tracking-widest font-semibold"
+                  />
+                  {promoInfo && (
+                    <p className={`text-xs ${promoInfo.ok ? "text-success" : "text-destructive"}`}>
+                      {promoInfo.ok ? "🎁 " : ""}{promoInfo.msg}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
 
             <Button
               type="submit"
