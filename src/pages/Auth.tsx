@@ -375,6 +375,42 @@ const Auth = () => {
               />
             </div>
 
+            {!isLogin && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="referralCode">Referral code <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Input
+                    id="referralCode"
+                    type="text"
+                    placeholder="Friend's code or Bloom ID"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value)}
+                    disabled={loading}
+                    maxLength={32}
+                    className="h-12 rounded-xl bg-muted/60 border-0"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="promoCode">Promo code <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Input
+                    id="promoCode"
+                    type="text"
+                    placeholder="e.g. GET500"
+                    value={promoCode}
+                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                    disabled={loading}
+                    maxLength={32}
+                    className="h-12 rounded-xl bg-muted/60 border-0 uppercase tracking-widest font-semibold"
+                  />
+                  {promoInfo && (
+                    <p className={`text-xs ${promoInfo.ok ? "text-success" : "text-destructive"}`}>
+                      {promoInfo.ok ? "🎁 " : ""}{promoInfo.msg}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             <Button
               type="submit"
               className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
