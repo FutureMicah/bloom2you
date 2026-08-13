@@ -201,6 +201,16 @@ const Auth = () => {
         return;
       }
 
+      if (!isLogin && dbHealth && !dbHealth.healthy) {
+        const msg = "Signups are temporarily unavailable while we restore a backend service. Please try again shortly.";
+        setErrorMsg(msg);
+        setStatusMsg("");
+        await logSignupFailure({ email, step: "validate", detail: `db unhealthy: ${dbHealth.missing?.join(", ")}` });
+        toast({ title: "Signup unavailable", description: msg, variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -235,11 +245,27 @@ const Auth = () => {
         setIsLogin(true);
       }
     } catch (error: any) {
-      const msg = error?.message || "An error occurred";
-      log(`error: ${msg}`);
-      setErrorMsg(msg);
-      setStatusMsg("");
-      toast({ title: "Error", description: msg, variant: "destructive" });
+      const raw = error?.message || "An error occurred";
+      if (isLogin) {
+        log(`error: ${raw}`);
+        setErrorMsg(raw);
+        setStatusMsg("");
+        toast({ title: "Error", description: raw, variant: "destructive" });
+      } else {
+        const { step, code, detail } = parseSignupError(raw);
+        const friendly = friendlySignupMessage(step, detail);
+        log(`signup failed at step=${step} code=${code ?? "-"} detail=${detail}`);
+        await logSignupFailure({
+          email,
+          step,
+          code,
+          detail,
+          context: { hasReferral: !!referralCode.trim(), promoCode: promoCode.trim().toUpperCase() || null },
+        });
+        setErrorMsg(`${friendly} (step: ${step}${code ? `, code: ${code}` : ""})`);
+        setStatusMsg("");
+        toast({ title: "Couldn't create your account", description: friendly, variant: "destructive" });
+      }
     } finally {
       setLoading(false);
     }
