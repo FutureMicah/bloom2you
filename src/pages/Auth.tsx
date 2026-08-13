@@ -10,6 +10,13 @@ import { useToast } from "@/hooks/use-toast";
 import { TrendingUp, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
+import {
+  checkDbHealth,
+  friendlySignupMessage,
+  logSignupFailure,
+  parseSignupError,
+  type DbHealth,
+} from "@/lib/signupDiagnostics";
 
 const authSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -34,6 +41,7 @@ const Auth = () => {
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [debugLogs, setDebugLogs] = useState<string[]>([]);
   const [showDebug, setShowDebug] = useState(false);
+  const [dbHealth, setDbHealth] = useState<DbHealth | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -49,6 +57,16 @@ const Auth = () => {
 
   // Prefill referral / promo codes from the URL (?ref=CODE&promo=GET500)
   useEffect(() => {
+    checkDbHealth().then((h) => {
+      setDbHealth(h);
+      if (!h.healthy) {
+        log(`db health FAILED: ${JSON.stringify(h.missing)}`);
+        // eslint-disable-next-line no-console
+        console.error("[db-health] required database functions missing", h.missing);
+      } else {
+        log("db health ok");
+      }
+    });
     const ref = searchParams.get("ref");
     const promo = searchParams.get("promo");
     if (ref) {
