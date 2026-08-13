@@ -10,6 +10,13 @@ import { useToast } from "@/hooks/use-toast";
 import { TrendingUp, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
+import {
+  checkDbHealth,
+  friendlySignupMessage,
+  logSignupFailure,
+  parseSignupError,
+  type DbHealth,
+} from "@/lib/signupDiagnostics";
 
 const authSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -34,6 +41,7 @@ const Auth = () => {
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [debugLogs, setDebugLogs] = useState<string[]>([]);
   const [showDebug, setShowDebug] = useState(false);
+  const [dbHealth, setDbHealth] = useState<DbHealth | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -49,6 +57,16 @@ const Auth = () => {
 
   // Prefill referral / promo codes from the URL (?ref=CODE&promo=GET500)
   useEffect(() => {
+    checkDbHealth().then((h) => {
+      setDbHealth(h);
+      if (!h.healthy) {
+        log(`db health FAILED: ${JSON.stringify(h.missing)}`);
+        // eslint-disable-next-line no-console
+        console.error("[db-health] required database functions missing", h.missing);
+      } else {
+        log("db health ok");
+      }
+    });
     const ref = searchParams.get("ref");
     const promo = searchParams.get("promo");
     if (ref) {
@@ -183,6 +201,16 @@ const Auth = () => {
         return;
       }
 
+      if (!isLogin && dbHealth && !dbHealth.healthy) {
+        const msg = "Signups are temporarily unavailable while we restore a backend service. Please try again shortly.";
+        setErrorMsg(msg);
+        setStatusMsg("");
+        await logSignupFailure({ email, step: "validate", detail: `db unhealthy: ${dbHealth.missing?.join(", ")}` });
+        toast({ title: "Signup unavailable", description: msg, variant: "destructive" });
+        setLoading(false);
+        return;
+      }
+
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -217,11 +245,27 @@ const Auth = () => {
         setIsLogin(true);
       }
     } catch (error: any) {
-      const msg = error?.message || "An error occurred";
-      log(`error: ${msg}`);
-      setErrorMsg(msg);
-      setStatusMsg("");
-      toast({ title: "Error", description: msg, variant: "destructive" });
+      const raw = error?.message || "An error occurred";
+      if (isLogin) {
+        log(`error: ${raw}`);
+        setErrorMsg(raw);
+        setStatusMsg("");
+        toast({ title: "Error", description: raw, variant: "destructive" });
+      } else {
+        const { step, code, detail } = parseSignupError(raw);
+        const friendly = friendlySignupMessage(step, detail);
+        log(`signup failed at step=${step} code=${code ?? "-"} detail=${detail}`);
+        await logSignupFailure({
+          email,
+          step,
+          code,
+          detail,
+          context: { hasReferral: !!referralCode.trim(), promoCode: promoCode.trim().toUpperCase() || null },
+        });
+        setErrorMsg(`${friendly} (step: ${step}${code ? `, code: ${code}` : ""})`);
+        setStatusMsg("");
+        toast({ title: "Couldn't create your account", description: friendly, variant: "destructive" });
+      }
     } finally {
       setLoading(false);
     }

@@ -1193,6 +1193,36 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_failures: {
+        Row: {
+          context: Json | null
+          created_at: string
+          email: string | null
+          error_code: string | null
+          error_message: string | null
+          id: string
+          step: string
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          email?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          id?: string
+          step: string
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          email?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          id?: string
+          step?: string
+        }
+        Relationships: []
+      }
       support_tickets: {
         Row: {
           created_at: string | null
@@ -1677,6 +1707,7 @@ export type Database = {
         Args: { _amount: number; _plan_id: string }
         Returns: string
       }
+      db_health_check: { Args: never; Returns: Json }
       generate_bloom_id: { Args: never; Returns: string }
       has_role: {
         Args: {
