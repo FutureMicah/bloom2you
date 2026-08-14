@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
+import BrandLoader from "@/components/bloom/BrandLoader";
+import PageTransition from "@/components/bloom/PageTransition";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Wallet from "./pages/Wallet";
@@ -57,11 +59,7 @@ const App = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="text-primary text-2xl">Loading...</div>
-      </div>
-    );
+    return <BrandLoader />;
   }
 
   return (
@@ -70,6 +68,7 @@ const App = () => {
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={session ? <Navigate to="/wallet" /> : <Auth />} />
@@ -101,6 +100,7 @@ const App = () => {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageTransition>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
