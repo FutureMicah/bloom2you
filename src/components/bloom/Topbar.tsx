@@ -50,7 +50,7 @@ export default function Topbar({
             {fullName || "Investor"} {isPremium && <span className="pill pill-warn">Premium</span>}
           </span>
         </div>
-        <div className="flex-1 max-w-md ml-auto sm:ml-6">
+        <div className="hidden xs:block sm:block flex-1 max-w-md ml-auto sm:ml-6">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -60,12 +60,12 @@ export default function Topbar({
           </div>
         </div>
         <NotificationsBell />
-        <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-xl" aria-label="Toggle theme">
+        <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-xl press" aria-label="Toggle theme">
           {light ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="grid place-items-center h-10 w-10 rounded-xl bg-gradient-hero text-primary-foreground font-bold text-sm shadow-soft hover:shadow-elevated transition-shadow">
+            <button className="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-gradient-hero text-primary-foreground font-bold text-sm shadow-soft hover:shadow-elevated transition-shadow press">
               {initials(fullName || "U")}
             </button>
           </DropdownMenuTrigger>
