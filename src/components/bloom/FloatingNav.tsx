@@ -15,7 +15,8 @@ export default function FloatingNav() {
   return (
     <nav
       aria-label="Primary"
-      className="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-0.5 rounded-full bg-foreground/95 backdrop-blur-md px-1.5 py-1.5 shadow-[0_18px_50px_-12px_hsl(220_30%_12%/0.45)] ring-1 ring-background/10"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
+      className="lg:hidden fixed left-1/2 -translate-x-1/2 z-40 flex max-w-[calc(100vw-1.5rem)] items-center gap-0.5 overflow-hidden rounded-full bg-foreground/95 backdrop-blur-md px-1.5 py-1.5 shadow-[0_18px_50px_-12px_hsl(220_30%_12%/0.45)] ring-1 ring-background/10"
     >
       {items.map((it) => {
         const active =
