@@ -212,10 +212,19 @@
     padding: .25rem .625rem; border-radius: 9999px;
     font-size: .75rem; font-weight: 600;
   }
-  .pill-success { background: hsl(152 60% 94%); color: hsl(152 76% 28%); }
-  .pill-danger  { background: hsl(0 84% 96%); color: hsl(0 70% 45%); }
-  .pill-warn    { background: hsl(38 92% 94%); color: hsl(38 92% 35%); }
-  .pill-info    { background: hsl(217 91% 95%); color: hsl(217 91% 45%); }
+  .pill-success { background: hsl(var(--success) / 0.14); color: hsl(var(--success)); }
+  .pill-danger  { background: hsl(var(--danger) / 0.14);  color: hsl(var(--danger)); }
+  .pill-warn    { background: hsl(var(--warning) / 0.16); color: hsl(var(--warning)); }
+  .pill-info    { background: hsl(var(--primary) / 0.14); color: hsl(var(--primary)); }
+
+  .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+  .press { transition: transform 140ms var(--transition-smooth); }
+  .press:active { transform: scale(0.97); }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
   .ring-soft {
     box-shadow: 0 0 0 6px hsl(var(--primary) / 0.08);
@@ -275,5 +284,34 @@
       linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
     background-size: 32px 32px;
     background-position: -1px -1px;
+  }
+}
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { overflow-x: hidden; }
+
+  ::selection { background: hsl(var(--primary) / 0.28); color: hsl(var(--foreground)); }
+
+  :where(a, button, [role="button"], input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+    border: 2px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
