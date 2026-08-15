@@ -7,10 +7,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Edit, Search, Mail, Loader2, UserCog } from "lucide-react";
+import { Crown, Edit, Search, Mail, Loader2, UserCog, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { Badge } from "@/components/ui/badge";
+import { useAdminPrivileges } from "@/hooks/useAdminPrivileges";
+import UserModerationDialog from "@/components/admin/UserModerationDialog";
 
 interface Profile {
   id: string;
@@ -23,6 +26,7 @@ interface Profile {
   bloom_id?: string | null;
   kyc_status?: string | null;
   premium_expires?: string | null;
+  account_status?: string | null;
 }
 
 const AdminUsers = () => {
@@ -38,6 +42,8 @@ const AdminUsers = () => {
   const [fullEditUser, setFullEditUser] = useState<Profile | null>(null);
   const [fullEditForm, setFullEditForm] = useState<any>({});
   const [fullBusy, setFullBusy] = useState(false);
+  const [moderationUser, setModerationUser] = useState<Profile | null>(null);
+  const { privileges } = useAdminPrivileges();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -265,6 +271,7 @@ const AdminUsers = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Balance</TableHead>
                   <TableHead>Premium</TableHead>
                   <TableHead>Referral Code</TableHead>
@@ -276,6 +283,16 @@ const AdminUsers = () => {
                 {filteredUsers.map((user) => (
                   <TableRow key={user.id} className="hover:bg-primary/5">
                     <TableCell className="font-medium">{user.full_name}</TableCell>
+                    <TableCell>
+                      <Badge className={
+                        user.account_status === "banned" ? "bg-destructive/15 text-destructive"
+                        : user.account_status === "suspended" ? "bg-yellow-500/15 text-yellow-600"
+                        : user.account_status === "pending_deletion" ? "bg-orange-500/15 text-orange-500"
+                        : "bg-emerald-500/15 text-emerald-500"
+                      }>
+                        {(user.account_status || "active").replace("_", " ")}
+                      </Badge>
+                    </TableCell>
                     <TableCell>${Number(user.balance || 0).toFixed(2)}</TableCell>
                     <TableCell>
                       {user.is_premium && <Crown className="w-4 h-4 text-yellow-500" />}
@@ -349,6 +366,14 @@ const AdminUsers = () => {
                           title="Edit full account"
                         >
                           <UserCog className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setModerationUser(user)}
+                          title="Moderate account (suspend, ban, zero balance, delete)"
+                        >
+                          <ShieldCheck className="w-3 h-3" />
                         </Button>
                       </div>
                     </TableCell>
