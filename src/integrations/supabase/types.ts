@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletions: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          purge_after: string
+          purged_at: string | null
+          requested_by: string | null
+          restored_at: string | null
+          snapshot: Json
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          purge_after: string
+          purged_at?: string | null
+          requested_by?: string | null
+          restored_at?: string | null
+          snapshot?: Json
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          purge_after?: string
+          purged_at?: string | null
+          requested_by?: string | null
+          restored_at?: string | null
+          snapshot?: Json
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       achievements: {
         Row: {
           badge_key: string
@@ -105,6 +147,36 @@ export type Database = {
           label?: string
           memo?: string | null
           network?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_privileges: {
+        Row: {
+          can_change_status: boolean
+          can_delete_account: boolean
+          can_zero_balance: boolean
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          can_change_status?: boolean
+          can_delete_account?: boolean
+          can_zero_balance?: boolean
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          can_change_status?: boolean
+          can_delete_account?: boolean
+          can_zero_balance?: boolean
+          created_at?: string
+          id?: string
           updated_at?: string
           user_id?: string
         }
@@ -1001,6 +1073,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: string
           balance: number | null
           bloom_id: string | null
           created_at: string | null
@@ -1015,9 +1088,13 @@ export type Database = {
           premium_txhash: string | null
           referral_code: string | null
           referred_by: string | null
+          status_changed_at: string | null
+          status_changed_by: string | null
+          status_note: string | null
           updated_at: string | null
         }
         Insert: {
+          account_status?: string
           balance?: number | null
           bloom_id?: string | null
           created_at?: string | null
@@ -1032,9 +1109,13 @@ export type Database = {
           premium_txhash?: string | null
           referral_code?: string | null
           referred_by?: string | null
+          status_changed_at?: string | null
+          status_changed_by?: string | null
+          status_note?: string | null
           updated_at?: string | null
         }
         Update: {
+          account_status?: string
           balance?: number | null
           bloom_id?: string | null
           created_at?: string | null
@@ -1049,6 +1130,9 @@ export type Database = {
           premium_txhash?: string | null
           referral_code?: string | null
           referred_by?: string | null
+          status_changed_at?: string | null
+          status_changed_by?: string | null
+          status_note?: string | null
           updated_at?: string | null
         }
         Relationships: [
@@ -1703,12 +1787,32 @@ export type Database = {
     }
     Functions: {
       admin_resend_welcome: { Args: { _user_id: string }; Returns: undefined }
+      admin_restore_account: {
+        Args: { _note?: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_schedule_account_deletion: {
+        Args: { _grace_days?: number; _note?: string; _user_id: string }
+        Returns: string
+      }
+      admin_set_account_status: {
+        Args: { _note?: string; _status: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_zero_wallet_balance: {
+        Args: { _note?: string; _user_id: string }
+        Returns: undefined
+      }
       create_investment: {
         Args: { _amount: number; _plan_id: string }
         Returns: string
       }
       db_health_check: { Args: never; Returns: Json }
       generate_bloom_id: { Args: never; Returns: string }
+      has_admin_privilege: {
+        Args: { _privilege: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
