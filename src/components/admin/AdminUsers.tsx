@@ -7,10 +7,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Edit, Search, Mail, Loader2, UserCog } from "lucide-react";
+import { Crown, Edit, Search, Mail, Loader2, UserCog, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { Badge } from "@/components/ui/badge";
+import { useAdminPrivileges } from "@/hooks/useAdminPrivileges";
+import UserModerationDialog from "@/components/admin/UserModerationDialog";
 
 interface Profile {
   id: string;
@@ -23,6 +26,7 @@ interface Profile {
   bloom_id?: string | null;
   kyc_status?: string | null;
   premium_expires?: string | null;
+  account_status?: string | null;
 }
 
 const AdminUsers = () => {
@@ -38,6 +42,8 @@ const AdminUsers = () => {
   const [fullEditUser, setFullEditUser] = useState<Profile | null>(null);
   const [fullEditForm, setFullEditForm] = useState<any>({});
   const [fullBusy, setFullBusy] = useState(false);
+  const [moderationUser, setModerationUser] = useState<Profile | null>(null);
+  const { privileges } = useAdminPrivileges();
   const { toast } = useToast();
 
   useEffect(() => {
