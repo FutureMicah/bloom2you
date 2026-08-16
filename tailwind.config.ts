@@ -121,10 +121,59 @@ export default {
             height: "0",
           },
         },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "fade-in-up": {
+          from: { opacity: "0", transform: "translate3d(0,14px,0)" },
+          to: { opacity: "1", transform: "translate3d(0,0,0)" },
+        },
+        "fade-in-down": {
+          from: { opacity: "0", transform: "translate3d(0,-14px,0)" },
+          to: { opacity: "1", transform: "translate3d(0,0,0)" },
+        },
+        "scale-in": {
+          from: { opacity: "0", transform: "scale(0.96)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        "slide-in-right": {
+          from: { opacity: "0", transform: "translate3d(24px,0,0)" },
+          to: { opacity: "1", transform: "translate3d(0,0,0)" },
+        },
+        "shine-sweep": {
+          "0%": { transform: "translateX(-120%) skewX(-18deg)" },
+          "100%": { transform: "translateX(220%) skewX(-18deg)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
+        "glow-pulse": {
+          "0%, 100%": { boxShadow: "0 0 0 0 hsl(var(--primary) / 0.35)" },
+          "50%": { boxShadow: "0 0 28px 4px hsl(var(--primary) / 0.28)" },
+        },
+        "ping-ring": {
+          "0%": { transform: "scale(0.85)", opacity: "0.7" },
+          "100%": { transform: "scale(1.9)", opacity: "0" },
+        },
+        "spin-slow": {
+          to: { transform: "rotate(360deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "fade-in": "fade-in 0.4s cubic-bezier(0.22,1,0.36,1) both",
+        "fade-in-up": "fade-in-up 0.5s cubic-bezier(0.22,1,0.36,1) both",
+        "fade-in-down": "fade-in-down 0.5s cubic-bezier(0.22,1,0.36,1) both",
+        "scale-in": "scale-in 0.35s cubic-bezier(0.22,1,0.36,1) both",
+        "slide-in-right": "slide-in-right 0.45s cubic-bezier(0.22,1,0.36,1) both",
+        "shine-sweep": "shine-sweep 2.4s cubic-bezier(0.4,0,0.2,1) infinite",
+        float: "float 5s ease-in-out infinite",
+        "glow-pulse": "glow-pulse 3s ease-in-out infinite",
+        "ping-ring": "ping-ring 1.8s cubic-bezier(0,0,0.2,1) infinite",
+        "spin-slow": "spin-slow 14s linear infinite",
       },
     },
   },
