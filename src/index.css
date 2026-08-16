@@ -285,6 +285,107 @@
     background-size: 32px 32px;
     background-position: -1px -1px;
   }
+
+  /* === Professional motion layer === */
+  .anim-delay-1 { animation-delay: 60ms; }
+  .anim-delay-2 { animation-delay: 120ms; }
+  .anim-delay-3 { animation-delay: 180ms; }
+  .anim-delay-4 { animation-delay: 240ms; }
+  .anim-delay-5 { animation-delay: 300ms; }
+  .anim-delay-6 { animation-delay: 360ms; }
+
+  /* Refined card interaction: lift + border glow + inner sheen */
+  .card-interactive {
+    position: relative;
+    isolation: isolate;
+    transition:
+      transform 320ms var(--transition-smooth),
+      box-shadow 320ms var(--transition-smooth),
+      border-color 320ms var(--transition-smooth);
+  }
+  .card-interactive:hover {
+    transform: translateY(-4px);
+    border-color: hsl(var(--primary) / 0.35);
+    box-shadow: var(--shadow-md), 0 0 0 1px hsl(var(--primary) / 0.12), 0 18px 50px -22px hsl(var(--primary) / 0.45);
+  }
+  .card-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 90% at 50% -20%, hsl(var(--primary) / 0.12), transparent 60%);
+    opacity: 0;
+    transition: opacity 320ms var(--transition-smooth);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .card-interactive:hover::after { opacity: 1; }
+
+  /* Light sweep for premium / CTA surfaces */
+  .sheen { position: relative; overflow: hidden; }
+  .sheen::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.16), transparent);
+    animation: shine-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  @keyframes shine-sweep {
+    0% { transform: translateX(-140%) skewX(-18deg); }
+    100% { transform: translateX(260%) skewX(-18deg); }
+  }
+
+  /* Live status dot with expanding ring */
+  .live-dot { position: relative; display: inline-block; }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: ping-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes ping-ring {
+    0% { transform: scale(0.85); opacity: 0.6; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+
+  /* Animated underline for tabs / nav */
+  .underline-grow {
+    background-image: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 300ms var(--transition-smooth);
+  }
+  .underline-grow:hover, .underline-grow[data-active="true"] { background-size: 100% 2px; }
+
+  /* Value flash feedback for live price updates */
+  .flash-up { animation: flash-up 700ms ease-out; }
+  .flash-down { animation: flash-down 700ms ease-out; }
+  @keyframes flash-up {
+    0% { background-color: hsl(var(--success) / 0.22); }
+    100% { background-color: transparent; }
+  }
+  @keyframes flash-down {
+    0% { background-color: hsl(var(--danger) / 0.22); }
+    100% { background-color: transparent; }
+  }
+
+  .float-soft { animation: float-soft 5s ease-in-out infinite; }
+  @keyframes float-soft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .glow-breathe { animation: glow-breathe 3.2s ease-in-out infinite; }
+  @keyframes glow-breathe {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.28); }
+    50% { box-shadow: 0 0 30px 4px hsl(var(--primary) / 0.22); }
+  }
 }
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }

@@ -1,4 +1,5 @@
 import { LucideIcon } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import Sparkline from "./Sparkline";
 
 interface Props {
@@ -20,14 +21,32 @@ const accentMap = {
 
 export default function StatCard({ label, value, delta, positive = true, icon: Icon, spark, accent = "emerald" }: Props) {
   const a = accentMap[accent];
+  const reduce = useReducedMotion();
   return (
-    <div className="surface-card p-5">
+    <motion.div
+      className="surface-card card-interactive group p-5"
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      style={{ willChange: "transform, opacity" }}
+    >
       <div className="flex items-start justify-between mb-3">
-        <div className={`grid h-10 w-10 place-items-center rounded-xl ${a.bg} ${a.fg}`}>
+        <div
+          className={`grid h-10 w-10 place-items-center rounded-xl ${a.bg} ${a.fg} transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3`}
+        >
           <Icon className="h-5 w-5" />
         </div>
         {delta && (
-          <span className={`pill ${positive ? "pill-success" : "pill-danger"} num-tabular`}>{delta}</span>
+          <motion.span
+            initial={reduce ? false : { opacity: 0, scale: 0.9 }}
+            whileInView={reduce ? undefined : { opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className={`pill ${positive ? "pill-success" : "pill-danger"} num-tabular`}
+          >
+            {delta}
+          </motion.span>
         )}
       </div>
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
@@ -35,6 +54,6 @@ export default function StatCard({ label, value, delta, positive = true, icon: I
         <p className="text-2xl font-extrabold font-display num-tabular text-foreground tracking-tight">{value}</p>
         {spark && spark.length > 0 && <Sparkline data={spark} color={a.spark} />}
       </div>
-    </div>
+    </motion.div>
   );
 }
