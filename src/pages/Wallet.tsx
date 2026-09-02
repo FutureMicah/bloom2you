@@ -5,8 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAssets, useMarkets } from "@/lib/marketData";
 import { fmtUSD, fmtPct } from "@/lib/format";
 import HoldingRow from "@/components/wallet/HoldingRow";
+import AnimatedNumber from "@/components/bloom/AnimatedNumber";
+import { Reveal, Stagger, StaggerItem } from "@/components/bloom/Reveal";
 import { ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, CandlestickChart, Eye, EyeOff, Plus } from "lucide-react";
 import { motion } from "framer-motion";
+
 
 export default function Wallet() {
   const nav = useNavigate();
