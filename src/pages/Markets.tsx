@@ -23,21 +23,27 @@ export default function Markets() {
   return (
     <AppShell>
       <div className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Markets</h1>
-            <p className="text-sm text-muted-foreground mt-1">Live prices for {assets.length} crypto assets</p>
+        <Reveal direction="up">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight">Markets</h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                <span className="live-dot mr-2" />Live prices for {assets.length} crypto assets
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search Bitcoin, ETH, SOL…"
-            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-card shadow-sm border border-border focus:ring-2 focus:ring-primary/30 outline-none text-sm"
-          />
-        </div>
+        </Reveal>
+        <Reveal direction="up" delay={0.05}>
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search Bitcoin, ETH, SOL…"
+              className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-card shadow-sm border border-border focus:ring-2 focus:ring-primary/30 outline-none text-sm transition-shadow focus:shadow-elevated"
+            />
+          </div>
+        </Reveal>
         <div className="rounded-3xl bg-card shadow-md overflow-hidden">
           <div className="hidden sm:grid grid-cols-[1fr_120px_120px_140px_140px] gap-3 px-5 py-3 text-[11px] uppercase tracking-wider text-muted-foreground font-semibold border-b border-border">
             <span>Asset</span>
@@ -46,16 +52,16 @@ export default function Markets() {
             <span className="text-right">Mkt Cap</span>
             <span className="text-right">Last 7d</span>
           </div>
-          <ul className="divide-y divide-border/50">
-            {isLoading && <li className="p-8 text-center text-sm text-muted-foreground">Loading markets…</li>}
+          <Stagger className="divide-y divide-border/50">
+            {isLoading && <p className="p-8 text-center text-sm text-muted-foreground">Loading markets…</p>}
             {rows.map(({ a, m }) => {
               const ch = m?.price_change_percentage_24h_in_currency || 0;
               const up = ch >= 0;
               return (
-                <li key={a.symbol}>
-                  <Link to={`/asset/${a.symbol}`} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_120px_120px_140px_140px] gap-3 items-center px-5 py-3.5 hover:bg-muted/30 transition-colors">
+                <StaggerItem key={a.symbol}>
+                  <Link to={`/asset/${a.symbol}`} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_120px_120px_140px_140px] gap-3 items-center px-5 py-3.5 hover:bg-muted/30 transition-colors group">
                     <div className="flex items-center gap-3 min-w-0">
-                      {a.logo_url ? <img src={a.logo_url} alt="" className="h-9 w-9 rounded-full bg-muted" loading="lazy" /> : <div className="h-9 w-9 rounded-full bg-muted" />}
+                      {a.logo_url ? <img src={a.logo_url} alt={`${a.name} logo`} className="h-9 w-9 rounded-full bg-muted transition-transform duration-200 group-hover:scale-110" loading="lazy" /> : <div className="h-9 w-9 rounded-full bg-muted" />}
                       <div className="min-w-0">
                         <p className="font-semibold text-sm truncate">{a.name}</p>
                         <p className="text-[11px] text-muted-foreground uppercase">{a.symbol}</p>
@@ -72,11 +78,12 @@ export default function Markets() {
                       {m?.sparkline_in_7d?.price && <Sparkline data={m.sparkline_in_7d.price.slice(-30)} color={up ? "hsl(var(--success))" : "hsl(var(--danger))"} />}
                     </span>
                   </Link>
-                </li>
+                </StaggerItem>
               );
             })}
-          </ul>
+          </Stagger>
         </div>
+
       </div>
     </AppShell>
   );
