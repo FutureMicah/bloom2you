@@ -4,6 +4,7 @@ import AppShell from "@/components/bloom/AppShell";
 import { useAssets, useMarkets } from "@/lib/marketData";
 import { fmtUSD, fmtPct, fmtCompact } from "@/lib/format";
 import Sparkline from "@/components/dashboard/Sparkline";
+import { Reveal, Stagger, StaggerItem } from "@/components/bloom/Reveal";
 import { Search, TrendingDown, TrendingUp } from "lucide-react";
 
 export default function Markets() {
