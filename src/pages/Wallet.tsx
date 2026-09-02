@@ -5,8 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAssets, useMarkets } from "@/lib/marketData";
 import { fmtUSD, fmtPct } from "@/lib/format";
 import HoldingRow from "@/components/wallet/HoldingRow";
+import AnimatedNumber from "@/components/bloom/AnimatedNumber";
+import { Reveal, Stagger, StaggerItem } from "@/components/bloom/Reveal";
 import { ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, CandlestickChart, Eye, EyeOff, Plus } from "lucide-react";
 import { motion } from "framer-motion";
+
 
 export default function Wallet() {
   const nav = useNavigate();
@@ -84,42 +87,50 @@ export default function Wallet() {
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">Total Balance</p>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight num-tabular mt-2">
-                {hidden ? "••••••" : fmtUSD(total)}
+                {hidden ? "••••••" : <AnimatedNumber value={total} format={(n) => fmtUSD(n)} />}
               </h1>
               <p className={`mt-2 text-sm font-semibold num-tabular ${changePct >= 0 ? "text-success" : "text-danger"}`}>
                 {hidden ? "•••" : `${fmtUSD(change24h)} (${fmtPct(changePct)}) · 24h`}
               </p>
             </div>
-            <button onClick={() => setHidden((v) => !v)} className="h-10 w-10 grid place-items-center rounded-full bg-muted hover:bg-accent transition-colors" aria-label="Toggle balance">
+            <button onClick={() => setHidden((v) => !v)} className="h-10 w-10 grid place-items-center rounded-full bg-muted hover:bg-accent transition-colors press" aria-label="Toggle balance">
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 mt-6">
+          <Stagger className="grid grid-cols-4 gap-2 sm:gap-3 mt-6">
             {tiles.map((t) => (
-              <button
-                key={t.label}
-                onClick={() => nav(t.to)}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-muted/50 hover:bg-accent transition-all p-3 group"
-              >
-                <span className="h-10 w-10 grid place-items-center rounded-full bg-foreground text-background group-hover:scale-110 transition-transform">
-                  <t.icon className="h-4.5 w-4.5" />
-                </span>
-                <span className="text-xs font-semibold">{t.label}</span>
-              </button>
+              <StaggerItem key={t.label}>
+                <button
+                  onClick={() => nav(t.to)}
+                  className="w-full flex flex-col items-center gap-2 rounded-2xl bg-muted/50 hover:bg-accent transition-all p-3 group press"
+                >
+                  <span className="h-10 w-10 grid place-items-center rounded-full bg-foreground text-background group-hover:scale-110 group-hover:-rotate-6 transition-transform">
+                    <t.icon className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="text-xs font-semibold">{t.label}</span>
+                </button>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </motion.section>
 
-        <section className="rounded-3xl bg-card shadow-md p-2 sm:p-3">
-          <div className="flex items-center justify-between px-4 pt-3 pb-2">
-            <h2 className="text-base font-bold">Your assets</h2>
-            <button onClick={() => nav("/markets")} className="text-xs font-semibold text-primary">See all →</button>
-          </div>
-          <div className="divide-y divide-border/50">
-            {top.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted-foreground">Loading…</p>}
-            {top.map((h) => <HoldingRow key={h.symbol} h={h} />)}
-          </div>
-        </section>
+        <Reveal direction="up" delay={0.05}>
+          <section className="rounded-3xl bg-card shadow-md p-2 sm:p-3">
+            <div className="flex items-center justify-between px-4 pt-3 pb-2">
+              <h2 className="text-base font-bold">Your assets</h2>
+              <button onClick={() => nav("/markets")} className="text-xs font-semibold text-primary story-link">See all →</button>
+            </div>
+            <Stagger className="divide-y divide-border/50">
+              {top.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted-foreground">Loading…</p>}
+              {top.map((h) => (
+                <StaggerItem key={h.symbol}>
+                  <HoldingRow h={h} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </section>
+        </Reveal>
+
       </div>
     </AppShell>
   );
