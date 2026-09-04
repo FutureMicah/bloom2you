@@ -160,6 +160,28 @@ export default {
         "spin-slow": {
           to: { transform: "rotate(360deg)" },
         },
+        aurora: {
+          "0%, 100%": { transform: "translate3d(0,0,0) scale(1)", opacity: "0.75" },
+          "33%": { transform: "translate3d(6%,-4%,0) scale(1.12)", opacity: "1" },
+          "66%": { transform: "translate3d(-5%,5%,0) scale(0.94)", opacity: "0.65" },
+        },
+        "float-3d": {
+          "0%, 100%": { transform: "translateY(0) rotate(-1.5deg)" },
+          "50%": { transform: "translateY(-10px) rotate(1.5deg)" },
+        },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        "pop-in": {
+          "0%": { opacity: "0", transform: "scale(0.85) translateY(8px)" },
+          "60%": { opacity: "1", transform: "scale(1.04) translateY(0)" },
+          "100%": { transform: "scale(1)" },
+        },
+        "tilt-hover": {
+          "0%, 100%": { transform: "perspective(800px) rotateY(-6deg)" },
+          "50%": { transform: "perspective(800px) rotateY(6deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -174,6 +196,11 @@ export default {
         "glow-pulse": "glow-pulse 3s ease-in-out infinite",
         "ping-ring": "ping-ring 1.8s cubic-bezier(0,0,0.2,1) infinite",
         "spin-slow": "spin-slow 14s linear infinite",
+        aurora: "aurora 18s ease-in-out infinite",
+        "float-3d": "float-3d 6s ease-in-out infinite",
+        shimmer: "shimmer 2.6s linear infinite",
+        "pop-in": "pop-in 0.45s cubic-bezier(0.22,1,0.36,1) both",
+        "tilt-hover": "tilt-hover 7s ease-in-out infinite",
       },
     },
   },
