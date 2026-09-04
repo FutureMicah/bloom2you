@@ -4,6 +4,8 @@ import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import FloatingNav from "./FloatingNav";
 import ChatWidget from "@/components/chat/ChatWidget";
+import AccountStatusGate from "./AccountStatusGate";
+import Aurora from "./Aurora";
 
 interface ShellProfile {
   full_name?: string | null;
@@ -28,12 +30,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
+    <div className="relative min-h-screen bg-background text-foreground flex">
+      <Aurora />
       <Sidebar isAdmin={isAdmin} />
       <div className="flex-1 min-w-0">
         <div className="px-4 lg:px-8">
           <Topbar fullName={profile?.full_name} isPremium={!!profile?.is_premium} isAdmin={isAdmin} />
-          <main className="py-6 lg:py-8 pb-28 lg:pb-8 max-w-[1400px] mx-auto">{children}</main>
+          <main className="py-6 lg:py-8 pb-28 lg:pb-8 max-w-[1400px] mx-auto">
+            <AccountStatusGate>{children}</AccountStatusGate>
+          </main>
         </div>
       </div>
       <FloatingNav />
