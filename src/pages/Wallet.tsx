@@ -9,6 +9,9 @@ import AnimatedNumber from "@/components/bloom/AnimatedNumber";
 import { Reveal, Stagger, StaggerItem } from "@/components/bloom/Reveal";
 import { ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, CandlestickChart, Eye, EyeOff, Plus } from "lucide-react";
 import { motion } from "framer-motion";
+import { lazy, Suspense } from "react";
+
+const TokenScene = lazy(() => import("@/components/three/TokenScene"));
 
 
 export default function Wallet() {
@@ -82,8 +85,11 @@ export default function Wallet() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl bg-card shadow-md p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
+        <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl bg-card shadow-md p-6 sm:p-8 glow-border">
+          <Suspense fallback={null}>
+            <TokenScene className="absolute -right-6 -top-10 h-44 w-44 sm:h-56 sm:w-56 opacity-90 animate-float-3d" />
+          </Suspense>
+          <div className="relative flex items-start justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">Total Balance</p>
               <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight num-tabular mt-2">
@@ -102,7 +108,7 @@ export default function Wallet() {
               <StaggerItem key={t.label}>
                 <button
                   onClick={() => nav(t.to)}
-                  className="w-full flex flex-col items-center gap-2 rounded-2xl bg-muted/50 hover:bg-accent transition-all p-3 group press"
+                  className="w-full flex flex-col items-center gap-2 rounded-2xl bg-muted/50 hover:bg-accent transition-all p-3 group press tilt-3d"
                 >
                   <span className="h-10 w-10 grid place-items-center rounded-full bg-foreground text-background group-hover:scale-110 group-hover:-rotate-6 transition-transform">
                     <t.icon className="h-4.5 w-4.5" />
