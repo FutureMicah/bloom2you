@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
 import { ProtectedAdminRoute } from "@/components/ProtectedAdminRoute";
@@ -11,28 +11,28 @@ import BrandLoader from "@/components/bloom/BrandLoader";
 import PageTransition from "@/components/bloom/PageTransition";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
-import Wallet from "./pages/Wallet";
-import Markets from "./pages/Markets";
-import AssetDetail from "./pages/AssetDetail";
-import Trade from "./pages/Trade";
-import Swap from "./pages/Swap";
-import Send from "./pages/Send";
-import Receive from "./pages/Receive";
-import History from "./pages/History";
-import Activity from "./pages/Activity";
-import Alerts from "./pages/Alerts";
-import Orders from "./pages/Orders";
-import Earn from "./pages/Earn";
-import Invest from "./pages/Invest";
-import Referrals from "./pages/Referrals";
-import Profile from "./pages/Profile";
-import Security from "./pages/Security";
-import KYC from "./pages/KYC";
-import AdminPanel from "./pages/AdminPanel";
-import Deposits from "./pages/Deposits";
-import Withdrawals from "./pages/Withdrawals";
-import Transfer from "./pages/Transfer";
-import NotFound from "./pages/NotFound";
+const Wallet = lazy(() => import("./pages/Wallet"));
+const Markets = lazy(() => import("./pages/Markets"));
+const AssetDetail = lazy(() => import("./pages/AssetDetail"));
+const Trade = lazy(() => import("./pages/Trade"));
+const Swap = lazy(() => import("./pages/Swap"));
+const Send = lazy(() => import("./pages/Send"));
+const Receive = lazy(() => import("./pages/Receive"));
+const History = lazy(() => import("./pages/History"));
+const Activity = lazy(() => import("./pages/Activity"));
+const Alerts = lazy(() => import("./pages/Alerts"));
+const Orders = lazy(() => import("./pages/Orders"));
+const Earn = lazy(() => import("./pages/Earn"));
+const Invest = lazy(() => import("./pages/Invest"));
+const Referrals = lazy(() => import("./pages/Referrals"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Security = lazy(() => import("./pages/Security"));
+const KYC = lazy(() => import("./pages/KYC"));
+const AdminPanel = lazy(() => import("./pages/AdminPanel"));
+const Deposits = lazy(() => import("./pages/Deposits"));
+const Withdrawals = lazy(() => import("./pages/Withdrawals"));
+const Transfer = lazy(() => import("./pages/Transfer"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -69,6 +69,7 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <PageTransition>
+          <Suspense fallback={<BrandLoader label="Loading" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={session ? <Navigate to="/wallet" /> : <Auth />} />
@@ -100,6 +101,7 @@ const App = () => {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           </PageTransition>
         </BrowserRouter>
       </TooltipProvider>
