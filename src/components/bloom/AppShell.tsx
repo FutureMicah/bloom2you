@@ -6,6 +6,8 @@ import FloatingNav from "./FloatingNav";
 import ChatWidget from "@/components/chat/ChatWidget";
 import AccountStatusGate from "./AccountStatusGate";
 import Aurora from "./Aurora";
+import AmbientField from "@/components/motion/AmbientField";
+import CustomCursor from "@/components/CustomCursor";
 
 interface ShellProfile {
   full_name?: string | null;
