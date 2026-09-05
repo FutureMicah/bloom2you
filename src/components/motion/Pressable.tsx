@@ -43,7 +43,7 @@ const Pressable = forwardRef<HTMLButtonElement, PressableProps>(
     return (
       <motion.button
         ref={ref}
-        {...(props as React.ComponentProps<typeof motion.button>)}
+        {...props}
         onPointerDown={handleDown}
         whileTap={reduce ? undefined : { scale: 0.955, y: 1 }}
         whileHover={reduce ? undefined : { scale: 1.02 }}
