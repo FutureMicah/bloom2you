@@ -466,3 +466,49 @@
 @keyframes border-spin {
   to { --angle: 360deg; }
 }
+
+@layer utilities {
+  /* Continuous studio-light sweep across frosted panels */
+  .specular {
+    position: relative;
+    overflow: hidden;
+  }
+  .specular::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.09), transparent);
+    animation: specular-sweep 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  /* Soft global heartbeat of light, ~every 10s */
+  .heartbeat-veil {
+    background: radial-gradient(ellipse at 50% 0%, hsl(var(--primary) / 0.5), transparent 65%);
+    animation: heartbeat 10s ease-in-out infinite;
+  }
+
+  /* Elegant expanding keyboard focus ring */
+  .focus-lux:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--primary) / 0.7), 0 8px 24px -8px hsl(var(--primary) / 0.5);
+    transform: translateY(-1px);
+  }
+
+  /* Liquid-metal press feel for any control */
+  .press-metal {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+  }
+  .press-metal:active {
+    transform: scale(0.96);
+    filter: brightness(1.15) saturate(1.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .specular::after,
+    .heartbeat-veil { animation: none; opacity: 0; }
+  }
+}

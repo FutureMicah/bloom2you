@@ -6,6 +6,7 @@ import { ArrowDownUp } from "lucide-react";
 import { toast } from "sonner";
 import { fmtUSD } from "@/lib/format";
 import SuccessDialog from "@/components/bloom/SuccessDialog";
+import Pressable from "@/components/motion/Pressable";
 
 export default function Swap() {
   const { data: assets = [] } = useAssets();
@@ -51,7 +52,7 @@ export default function Swap() {
 
       <div className="max-w-md mx-auto space-y-4">
         <h1 className="text-3xl font-extrabold">Swap</h1>
-        <div className="rounded-3xl bg-card shadow-md p-4 space-y-2">
+        <div className="rounded-3xl bg-card shadow-md specular p-4 space-y-2 animate-sheet-rise">
           <div className="rounded-2xl bg-muted/60 p-4">
             <div className="flex justify-between text-xs text-muted-foreground"><span>You pay</span><span>Bal: {(balances[from] || 0).toFixed(4)}</span></div>
             <div className="flex items-center gap-3 mt-2">
@@ -62,7 +63,7 @@ export default function Swap() {
             </div>
           </div>
           <div className="flex justify-center -my-2 relative z-10">
-            <button onClick={flip} className="h-9 w-9 grid place-items-center rounded-full bg-foreground text-background hover:scale-110 transition-transform"><ArrowDownUp className="h-4 w-4" /></button>
+            <Pressable onClick={flip} className="h-9 w-9 grid place-items-center rounded-full bg-foreground text-background focus-lux"><ArrowDownUp className="h-4 w-4" /></Pressable>
           </div>
           <div className="rounded-2xl bg-muted/60 p-4">
             <div className="flex justify-between text-xs text-muted-foreground"><span>You receive</span><span>Bal: {(balances[to] || 0).toFixed(4)}</span></div>
@@ -80,9 +81,9 @@ export default function Swap() {
               <div className="flex justify-between"><span>Value</span><span className="num-tabular">{fmtUSD(Number(amount) * quote.fromUSD)}</span></div>
             </div>
           )}
-          <button disabled={busy || !quote || from === to} onClick={submit} className="w-full mt-3 py-4 rounded-2xl bg-foreground text-background font-bold disabled:opacity-50">
+          <Pressable disabled={busy || !quote || from === to} onClick={submit} className="w-full mt-3 py-4 rounded-2xl bg-foreground text-background font-bold disabled:opacity-50 focus-lux">
             {busy ? "Swapping…" : from === to ? "Select different assets" : "Swap"}
-          </button>
+          </Pressable>
         </div>
       </div>
       <SuccessDialog

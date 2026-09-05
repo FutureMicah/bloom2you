@@ -24,7 +24,7 @@ export default function StatCard({ label, value, delta, positive = true, icon: I
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className="surface-card card-interactive group p-5"
+      className="surface-card card-interactive specular tilt-3d group p-5"
       initial={reduce ? false : { opacity: 0, y: 16 }}
       whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}

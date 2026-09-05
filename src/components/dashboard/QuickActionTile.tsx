@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { LucideIcon } from "lucide-react";
+import TiltCard from "@/components/motion/TiltCard";
 
 interface Props {
   to: string;
@@ -18,12 +19,14 @@ const toneMap: Record<NonNullable<Props["tone"]>, string> = {
 
 export default function QuickActionTile({ to, icon: Icon, label, desc, tone = "mint" }: Props) {
   return (
-    <Link to={to} className="group block surface-card p-5 hover-lift">
-      <div className={`mb-3 grid h-11 w-11 place-items-center rounded-2xl ${toneMap[tone]}`}>
+    <Link to={to} className="group block focus-lux rounded-2xl">
+      <TiltCard className="surface-card specular p-5 rounded-2xl hover-lift">
+      <div className={`mb-3 grid h-11 w-11 place-items-center rounded-2xl ${toneMap[tone]} transition-transform duration-500 ease-out group-hover:scale-110 group-hover:rotate-6`}>
         <Icon className="h-5 w-5" />
       </div>
       <p className="text-sm font-semibold text-foreground">{label}</p>
       {desc && <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>}
+      </TiltCard>
     </Link>
   );
 }

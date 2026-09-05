@@ -178,6 +178,41 @@ export default {
           "60%": { opacity: "1", transform: "scale(1.04) translateY(0)" },
           "100%": { transform: "scale(1)" },
         },
+        "crystal-ripple": {
+          "0%": { transform: "scale(0)", opacity: "0.55" },
+          "100%": { transform: "scale(28)", opacity: "0" },
+        },
+        "crystal-grow": {
+          "0%": { transform: "rotate(45deg) scale(0.4)", opacity: "0" },
+          "50%": { opacity: "1" },
+          "100%": { transform: "rotate(405deg) scale(1)", opacity: "0" },
+        },
+        "digit-roll": {
+          "0%": { transform: "translateY(45%)", opacity: "0.15", filter: "blur(2px)" },
+          "100%": { transform: "translateY(0)", opacity: "1", filter: "blur(0)" },
+        },
+        "spark-up": {
+          "0%": { transform: "translateY(0) scale(1)", opacity: "0.9" },
+          "100%": { transform: "translateY(-22px) scale(0.3)", opacity: "0" },
+        },
+        "spark-down": {
+          "0%": { transform: "translateY(0) scale(1)", opacity: "0.9" },
+          "100%": { transform: "translateY(18px) scale(0.3)", opacity: "0" },
+        },
+        "specular-sweep": {
+          "0%": { transform: "translateX(-140%) rotate(12deg)", opacity: "0" },
+          "20%": { opacity: "0.55" },
+          "100%": { transform: "translateX(220%) rotate(12deg)", opacity: "0" },
+        },
+        heartbeat: {
+          "0%, 92%, 100%": { opacity: "0" },
+          "96%": { opacity: "0.35" },
+        },
+        "sheet-rise": {
+          "0%": { transform: "translateY(28px) scale(0.98)", opacity: "0" },
+          "70%": { transform: "translateY(-4px) scale(1.004)", opacity: "1" },
+          "100%": { transform: "translateY(0) scale(1)" },
+        },
         "tilt-hover": {
           "0%, 100%": { transform: "perspective(800px) rotateY(-6deg)" },
           "50%": { transform: "perspective(800px) rotateY(6deg)" },
@@ -201,6 +236,14 @@ export default {
         shimmer: "shimmer 2.6s linear infinite",
         "pop-in": "pop-in 0.45s cubic-bezier(0.22,1,0.36,1) both",
         "tilt-hover": "tilt-hover 7s ease-in-out infinite",
+        "crystal-ripple": "crystal-ripple 0.65s cubic-bezier(0.22,1,0.36,1) forwards",
+        "crystal-grow": "crystal-grow 1.8s cubic-bezier(0.4,0,0.2,1) infinite",
+        "digit-roll": "digit-roll 0.42s cubic-bezier(0.22,1,0.36,1) both",
+        "spark-up": "spark-up 1s ease-out forwards",
+        "spark-down": "spark-down 1s ease-out forwards",
+        "specular-sweep": "specular-sweep 6s cubic-bezier(0.4,0,0.2,1) infinite",
+        heartbeat: "heartbeat 10s ease-in-out infinite",
+        "sheet-rise": "sheet-rise 0.5s cubic-bezier(0.22,1,0.36,1) both",
       },
     },
   },
