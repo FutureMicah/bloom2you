@@ -9,7 +9,10 @@ interface Ripple {
   y: number;
 }
 
-type PressableProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+type PressableProps = Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onAnimationStart" | "onAnimationEnd" | "onAnimationIteration" | "onDrag" | "onDragStart" | "onDragEnd"
+> & {
   /** Renders a crystalline ripple from the touch point. */
   ripple?: boolean;
 };
