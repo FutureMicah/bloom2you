@@ -7,6 +7,7 @@ import PriceChart from "@/components/exchange/PriceChart";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import SuccessDialog from "@/components/bloom/SuccessDialog";
+import Pressable from "@/components/motion/Pressable";
 
 export default function Trade() {
   const { pair: routePair } = useParams();
@@ -59,7 +60,7 @@ export default function Trade() {
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-4 lg:gap-5">
         <div className="space-y-4 lg:space-y-5">
-          <section className="rounded-3xl bg-card shadow-md p-3 sm:p-5">
+          <section className="rounded-3xl bg-card shadow-md specular p-3 sm:p-5 animate-fade-in-up">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <select value={base} onChange={(e) => setBase(e.target.value)} className="bg-muted rounded-xl px-3 py-2 font-bold text-sm border-0 outline-none">
@@ -72,7 +73,7 @@ export default function Trade() {
             <div className="mt-4 min-h-[280px] sm:min-h-[400px]"><PriceChart data={chart} type="candles" /></div>
           </section>
         </div>
-        <aside className="rounded-3xl bg-card shadow-md p-4 sm:p-5 space-y-4 h-fit lg:sticky lg:top-5">
+        <aside className="rounded-3xl bg-card shadow-md p-4 sm:p-5 space-y-4 h-fit lg:sticky lg:top-5 animate-sheet-rise">
           <div className="grid grid-cols-2 rounded-full bg-muted p-1">
             <button onClick={() => setSide("buy")} className={`py-2 text-sm font-bold rounded-full transition-all ${side === "buy" ? "bg-success text-success-foreground shadow-sm" : "text-muted-foreground"}`}>Buy</button>
             <button onClick={() => setSide("sell")} className={`py-2 text-sm font-bold rounded-full transition-all ${side === "sell" ? "bg-danger text-destructive-foreground shadow-sm" : "text-muted-foreground"}`}>Sell</button>
@@ -97,9 +98,9 @@ export default function Trade() {
             <div className="flex justify-between"><span>Estimated total</span><span className="num-tabular font-semibold text-foreground">{fmtUSD(cost)}</span></div>
             <div className="flex justify-between"><span>Fee (0.1%)</span><span className="num-tabular">{fmtUSD(cost * 0.001)}</span></div>
           </div>
-          <button disabled={busy} onClick={submit} className={`w-full py-3.5 rounded-2xl font-bold text-sm transition-all ${side === "buy" ? "bg-success text-success-foreground" : "bg-danger text-destructive-foreground"} disabled:opacity-50`}>
+          <Pressable disabled={busy} onClick={submit} className={`w-full py-3.5 rounded-2xl font-bold text-sm transition-all ${side === "buy" ? "bg-success text-success-foreground" : "bg-danger text-destructive-foreground"} disabled:opacity-50`}>
             {busy ? "Processing…" : `${side === "buy" ? "Buy" : "Sell"} ${base}`}
-          </button>
+          </Pressable>
         </aside>
       </div>
       <SuccessDialog
