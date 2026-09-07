@@ -36,7 +36,8 @@ export default function Swap() {
     return () => clearTimeout(t);
   }, [from, to, amount]);
 
-  const flip = () => { const f = from; setFrom(to); setTo(f); };
+  const [flipped, setFlipped] = useState(false);
+  const flip = () => { const f = from; setFrom(to); setTo(f); setFlipped((v) => !v); };
 
   const submit = async () => {
     setBusy(true);
