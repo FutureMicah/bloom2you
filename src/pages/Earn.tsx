@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
+
+const TokenScene = lazy(() => import("@/components/three/TokenScene"));
 import AppShell from "@/components/bloom/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,8 +49,11 @@ export default function Earn() {
     <AppShell>
 
       <div className="space-y-6">
-        <header className="rounded-3xl bg-gradient-hero text-primary-foreground p-6 sm:p-8 shadow-md">
-          <div className="flex items-center gap-3 mb-3">
+        <header className="relative overflow-hidden rounded-3xl bg-gradient-hero text-primary-foreground p-6 sm:p-8 shadow-md">
+          <Suspense fallback={null}>
+            <TokenScene className="absolute -right-8 -top-10 h-44 w-44 sm:h-56 sm:w-56 opacity-80 animate-float-3d" />
+          </Suspense>
+          <div className="relative flex items-center gap-3 mb-3">
             <span className="h-10 w-10 grid place-items-center rounded-full bg-background/15"><Sprout className="h-5 w-5" /></span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Earn</h1>
           </div>

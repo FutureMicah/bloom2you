@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
+import Logo from "@/components/bloom/Logo";
+
+const TokenScene = lazy(() => import("@/components/three/TokenScene"));
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -7,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { TrendingUp, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { z } from "zod";
 import {
@@ -299,11 +302,12 @@ const Auth = () => {
       {/* Hero panel — emerald, inspired by reference */}
       <div className="relative lg:w-1/2 lg:min-h-screen overflow-hidden bg-gradient-hero text-primary-foreground flex flex-col px-5 sm:px-8 lg:px-12 pt-5 sm:pt-8 lg:pt-10 pb-8 sm:pb-10 lg:pb-12">
         <Link to="/" className="relative z-10 flex items-center gap-2">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-background/15 border border-background/30 backdrop-blur flex items-center justify-center">
-            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
+          <Logo size={36} showWordmark={false} />
           <span className="text-lg sm:text-xl font-extrabold tracking-tight">Bloom</span>
         </Link>
+        <Suspense fallback={null}>
+          <TokenScene className="absolute right-[-3rem] top-16 h-56 w-56 sm:h-72 sm:w-72 opacity-80 animate-float-3d" />
+        </Suspense>
         <div className="relative z-10 flex-1 flex flex-col justify-center pt-6 sm:pt-10 lg:pt-0 pb-2 lg:pb-0 max-w-md lg:max-w-lg">
           <h1 className="text-[clamp(1.6rem,7vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight">
             Trade & manage crypto from anywhere

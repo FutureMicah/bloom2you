@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, lazy, Suspense } from "react";
+
+const TokenScene = lazy(() => import("@/components/three/TokenScene"));
 import AppShell from "@/components/bloom/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -78,8 +80,11 @@ export default function Invest() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="rounded-3xl bg-gradient-hero text-primary-foreground p-5 sm:p-8 shadow-md">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Crypto Management Packages</h1>
+        <header className="relative overflow-hidden rounded-3xl bg-gradient-hero text-primary-foreground p-5 sm:p-8 shadow-md">
+          <Suspense fallback={null}>
+            <TokenScene className="absolute -right-8 -top-10 h-44 w-44 sm:h-56 sm:w-56 opacity-80 animate-float-3d" />
+          </Suspense>
+          <h1 className="relative text-2xl sm:text-3xl font-extrabold tracking-tight">Crypto Management Packages</h1>
           <p className="text-sm text-primary-foreground/80 mt-2 max-w-md">
             Professionally managed strategies. Capital is allocated from your Bloom balance and returned with profit at maturity.
           </p>
