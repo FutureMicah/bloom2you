@@ -36,7 +36,8 @@ export default function Swap() {
     return () => clearTimeout(t);
   }, [from, to, amount]);
 
-  const flip = () => { const f = from; setFrom(to); setTo(f); };
+  const [flipped, setFlipped] = useState(false);
+  const flip = () => { const f = from; setFrom(to); setTo(f); setFlipped((v) => !v); };
 
   const submit = async () => {
     setBusy(true);
@@ -63,8 +64,19 @@ export default function Swap() {
             </div>
           </div>
           <div className="flex justify-center -my-2 relative z-10">
-            <Pressable onClick={flip} className="h-9 w-9 grid place-items-center rounded-full bg-foreground text-background focus-lux"><ArrowDownUp className="h-4 w-4" /></Pressable>
+            {busy && (
+              <span className="pointer-events-none absolute inset-x-8 top-1/2 h-px -translate-y-1/2 overflow-hidden">
+                <span className="block h-full w-1/3 bg-primary/80 blur-[1px] animate-[shine-sweep_0.9s_linear_infinite]" />
+              </span>
+            )}
+            <Pressable
+              onClick={flip}
+              className={`h-9 w-9 grid place-items-center rounded-full bg-foreground text-background focus-lux transition-transform duration-500 ${flipped ? "rotate-180" : ""} ${busy ? "animate-spin" : ""}`}
+            >
+              <ArrowDownUp className="h-4 w-4" />
+            </Pressable>
           </div>
+
           <div className="rounded-2xl bg-muted/60 p-4">
             <div className="flex justify-between text-xs text-muted-foreground"><span>You receive</span><span>Bal: {(balances[to] || 0).toFixed(4)}</span></div>
             <div className="flex items-center gap-3 mt-2">

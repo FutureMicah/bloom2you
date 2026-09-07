@@ -247,9 +247,12 @@ const AdminUsers = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      style={{ willChange: "transform, opacity" }}
     >
+
       <Card className="glass-panel border-0">
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -280,8 +283,12 @@ const AdminUsers = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user.id} className="hover:bg-primary/5">
+                {filteredUsers.map((user, idx) => (
+                  <TableRow
+                    key={user.id}
+                    className="hover:bg-primary/5 transition-colors animate-fade-in"
+                    style={{ animationDelay: `${Math.min(idx, 12) * 40}ms`, animationFillMode: "both" }}
+                  >
                     <TableCell className="font-medium">{user.full_name}</TableCell>
                     <TableCell>
                       <Badge className={

@@ -145,7 +145,7 @@ const AdminPromoCodes = () => {
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+    <motion.div initial={{ opacity: 0, y: 14, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="space-y-4">
       <Card className="glass-panel border-0">
         <CardHeader>
           <div className="flex items-center justify-between gap-2 flex-wrap">

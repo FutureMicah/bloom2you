@@ -6,7 +6,7 @@ export default function Sparkline({ data, color = "hsl(var(--primary))" }: { dat
     <div className="h-10 w-24">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points}>
-          <Line type="monotone" dataKey="v" stroke={color} strokeWidth={2} dot={false} />
+          <Line type="monotone" dataKey="v" stroke={color} strokeWidth={2} dot={false} isAnimationActive animationDuration={800} animationEasing="ease-out" />
         </LineChart>
       </ResponsiveContainer>
     </div>

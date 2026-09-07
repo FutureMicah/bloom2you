@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Reveal } from "@/components/bloom/Reveal";
 
 interface Fee {
   id: string;
@@ -59,6 +60,7 @@ export default function AdminFeeConfig() {
   };
 
   return (
+    <Reveal>
     <Card className="glass-panel border-0">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle>Fee Configuration</CardTitle>
@@ -106,5 +108,6 @@ export default function AdminFeeConfig() {
         </div>
       </CardContent>
     </Card>
+    </Reveal>
   );
 }
