@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Ban, Trash2, Plus, AlertTriangle } from "lucide-react";
+import { Reveal } from "@/components/bloom/Reveal";
 
 interface Entry { id: string; asset_symbol: string; address: string; reason: string | null; created_at: string; }
 
@@ -47,6 +48,7 @@ export default function AdminBlacklist() {
 
   return (
     <div className="space-y-4">
+      <Reveal>
       <Card className="glass-panel border-0">
         <CardHeader><CardTitle className="flex items-center gap-2"><Ban className="w-5 h-5" /> Address Blacklist</CardTitle></CardHeader>
         <CardContent className="space-y-4">
@@ -97,6 +99,7 @@ export default function AdminBlacklist() {
           </Table>
         </CardContent>
       </Card>
+      </Reveal>
     </div>
   );
 }
