@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
+
+const TokenScene = lazy(() => import("@/components/three/TokenScene"));
 import AppShell from "@/components/bloom/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
