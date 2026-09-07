@@ -283,7 +283,7 @@ const AdminUsers = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.map((user) => (
+                {filteredUsers.map((user, idx) => (
                   <TableRow
                     key={user.id}
                     className="hover:bg-primary/5 transition-colors animate-fade-in"
