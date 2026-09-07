@@ -32,6 +32,13 @@ export default function PortfolioChart({ data, height = 220, color = "hsl(var(--
             <stop offset="0%" stopColor={color} stopOpacity={0.35} />
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
+          <filter id="pchart-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
         <XAxis dataKey="date" tickLine={false} axisLine={false} fontSize={10} stroke="hsl(var(--muted-foreground))" interval="preserveStartEnd" />
         <YAxis hide domain={["dataMin - 100", "dataMax + 100"]} />
@@ -40,7 +47,18 @@ export default function PortfolioChart({ data, height = 220, color = "hsl(var(--
           labelStyle={{ color: "hsl(var(--muted-foreground))", fontSize: 11 }}
           formatter={(v: number) => [fmtUSD(v), "Value"]}
         />
-        <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2.5} fill="url(#pchart-grad)" />
+        <Area
+          type="monotone"
+          dataKey="value"
+          stroke={color}
+          strokeWidth={2.5}
+          fill="url(#pchart-grad)"
+          style={{ filter: "url(#pchart-glow)" }}
+          isAnimationActive
+          animationDuration={900}
+          animationEasing="ease-out"
+          activeDot={{ r: 5, strokeWidth: 0, fill: color }}
+        />
       </AreaChart>
     </ResponsiveContainer>
   );
