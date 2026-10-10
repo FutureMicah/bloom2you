@@ -1,0 +1,4 @@
+- [ ] Add a detailed, admin-only client account overview with useful identity, wallet, KYC, and transaction details.
+- [ ] Make admin credit/balance controls auditable and keep displayed balances in sync.
+- [ ] Show the official Bloom logo in the top bar.
+- [ ] Validate the preview build and relevant admin UI states.
