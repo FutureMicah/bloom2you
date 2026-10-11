@@ -420,6 +420,13 @@ const AdminUsers = () => {
           </Button>
         </DialogContent>
       </Dialog>
+
+      <UserModerationDialog
+        user={moderationUser}
+        privileges={privileges}
+        onOpenChange={(open) => !open && setModerationUser(null)}
+        onDone={fetchUsers}
+      />
     </motion.div>
   );
 };
