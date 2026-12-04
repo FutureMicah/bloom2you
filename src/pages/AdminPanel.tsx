@@ -26,10 +26,13 @@ import AdminAnnouncements from "@/components/admin/AdminAnnouncements";
 import AdminTransfers from "@/components/admin/AdminTransfers";
 import AdminFeeConfig from "@/components/admin/AdminFeeConfig";
 import AdminBlacklist from "@/components/admin/AdminBlacklist";
+import AdminRoleManager from "@/components/admin/AdminRoleManager";
+import { useIsSuperAdmin } from "@/hooks/useIsSuperAdmin";
 import { motion } from "framer-motion";
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState("analytics");
+  const { isSuperAdmin } = useIsSuperAdmin();
 
   return (
     <div className="min-h-screen relative overflow-hidden transition-all duration-1000" 
@@ -85,6 +88,9 @@ const AdminPanel = () => {
               <TabsTrigger value="transfers" className="text-xs">Transfers</TabsTrigger>
               <TabsTrigger value="fees" className="text-xs">Fees</TabsTrigger>
               <TabsTrigger value="blacklist" className="text-xs">Blacklist</TabsTrigger>
+              {isSuperAdmin && (
+                <TabsTrigger value="roles" className="text-xs">Roles</TabsTrigger>
+              )}
               <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
             </TabsList>
             </div>
@@ -176,6 +182,12 @@ const AdminPanel = () => {
             <TabsContent value="blacklist" className="space-y-4">
               <AdminBlacklist />
             </TabsContent>
+
+            {isSuperAdmin && (
+              <TabsContent value="roles" className="space-y-4">
+                <AdminRoleManager />
+              </TabsContent>
+            )}
 
             <TabsContent value="settings" className="space-y-4">
               <AdminSettings />

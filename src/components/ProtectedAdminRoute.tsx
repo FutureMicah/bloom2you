@@ -22,19 +22,20 @@ export const ProtectedAdminRoute = ({ children }: ProtectedAdminRouteProps) => {
           return;
         }
 
-        // Check user_roles table for admin role
+        // super_admin inherits every admin permission (enforced in has_role()),
+        // so accept either role here.
         const { data: roleData, error } = await supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", user.id)
-          .eq("role", "admin")
-          .maybeSingle();
+          .in("role", ["admin", "super_admin"])
+          .limit(1);
 
         if (error) {
           console.error("Error checking admin role:", error);
           setIsAdmin(false);
         } else {
-          setIsAdmin(!!roleData);
+          setIsAdmin(Array.isArray(roleData) ? roleData.length > 0 : !!roleData);
         }
       } catch (error) {
         console.error("Error in admin check:", error);
