@@ -2,3 +2,4 @@
 - [ ] Make admin credit/balance controls auditable and keep displayed balances in sync.
 - [ ] Show the official Bloom logo in the top bar.
 - [ ] Validate the preview build and relevant admin UI states.
+- [ ] Add a secure admin role-management flow to appoint logged-in users as admin or super admin, with server-side authorization and audit logging.
