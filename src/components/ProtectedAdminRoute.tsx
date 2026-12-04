@@ -22,20 +22,20 @@ export const ProtectedAdminRoute = ({ children }: ProtectedAdminRouteProps) => {
           return;
         }
 
-        // super_admin inherits every admin permission (enforced in has_role()),
-        // so accept either role here.
+        // Live app_role enum is only ('user' | 'admin'), so filter on "admin"
+        // exactly. has_role() in Postgres is the real authority.
         const { data: roleData, error } = await supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", user.id)
-          .in("role", ["admin", "super_admin"])
-          .limit(1);
+          .eq("role", "admin")
+          .maybeSingle();
 
         if (error) {
           console.error("Error checking admin role:", error);
           setIsAdmin(false);
         } else {
-          setIsAdmin(Array.isArray(roleData) ? roleData.length > 0 : !!roleData);
+          setIsAdmin(!!roleData);
         }
       } catch (error) {
         console.error("Error in admin check:", error);

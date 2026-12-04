@@ -24,10 +24,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       if (!user) return;
       const [{ data: p }, { data: roles }] = await Promise.all([
         supabase.from("profiles").select("full_name, is_premium").eq("id", user.id).maybeSingle(),
-        supabase.from("user_roles").select("role").eq("user_id", user.id).in("role", ["admin", "super_admin"]).limit(1),
+        supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle(),
       ]);
       setProfile(p || {});
-      setIsAdmin(Array.isArray(roles) ? roles.length > 0 : !!roles);
+      setIsAdmin(!!roles);
     })();
   }, []);
 
