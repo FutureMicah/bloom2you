@@ -1865,27 +1865,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_super_admin: {
-        Args: { _user_id: string }
-        Returns: boolean
-      }
-      admin_list_role_assignments: {
-        Args: { _search?: string | null; _limit?: number | null }
-        Returns: {
-          user_id: string
-          email: string
-          full_name: string | null
-          bloom_id: string | null
-          referral_code: string | null
-          account_status: string
-          roles: string[]
-          created_at: string
-        }[]
-      }
-      admin_set_user_role: {
-        Args: { _user_id: string; _role: string; _note?: string | null }
-        Returns: string
-      }
     }
     Enums: {
       app_role: "admin" | "user"
