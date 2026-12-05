@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796458788533,
+      "tag": "0000_add_super_admin_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796458815779,
+      "tag": "0001_secure_admin_role_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796458824976,
+      "tag": "0002_optimize_role_visibility_policy",
+      "breakpoints": true
+    }
+  ]
+}

@@ -158,6 +158,7 @@ export type Database = {
       }
       admin_privileges: {
         Row: {
+          can_appoint_super_admin: boolean
           can_change_status: boolean
           can_delete_account: boolean
           can_zero_balance: boolean
@@ -168,6 +169,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          can_appoint_super_admin?: boolean
           can_change_status?: boolean
           can_delete_account?: boolean
           can_zero_balance?: boolean
@@ -177,6 +179,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          can_appoint_super_admin?: boolean
           can_change_status?: boolean
           can_delete_account?: boolean
           can_zero_balance?: boolean
@@ -1844,6 +1847,14 @@ export type Database = {
         Args: { _note?: string; _status: string; _user_id: string }
         Returns: undefined
       }
+      admin_set_user_role: {
+        Args: {
+          _enabled: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
       admin_zero_wallet_balance: {
         Args: { _note?: string; _user_id: string }
         Returns: undefined
@@ -1867,7 +1878,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "super_admin"
       investment_status: "active" | "completed" | "cancelled"
       transaction_status: "pending" | "approved" | "rejected"
       transaction_type:
@@ -2004,7 +2015,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "super_admin"],
       investment_status: ["active", "completed", "cancelled"],
       transaction_status: ["pending", "approved", "rejected"],
       transaction_type: [
