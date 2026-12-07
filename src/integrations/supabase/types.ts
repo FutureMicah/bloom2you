@@ -1111,6 +1111,7 @@ export type Database = {
           id: string
           ip_address: string | null
           is_premium: boolean | null
+          kyc_status: string
           last_login: string | null
           phone: string | null
           premium_expires: string | null
@@ -1133,6 +1134,7 @@ export type Database = {
           id: string
           ip_address?: string | null
           is_premium?: boolean | null
+          kyc_status?: string
           last_login?: string | null
           phone?: string | null
           premium_expires?: string | null
@@ -1154,6 +1156,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           is_premium?: boolean | null
+          kyc_status?: string
           last_login?: string | null
           phone?: string | null
           premium_expires?: string | null
@@ -1834,6 +1837,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_client_details: { Args: { _user_id: string }; Returns: Json }
       admin_resend_welcome: { Args: { _user_id: string }; Returns: undefined }
       admin_restore_account: {
         Args: { _note?: string; _user_id: string }
