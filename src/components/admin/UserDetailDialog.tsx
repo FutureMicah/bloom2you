@@ -57,23 +57,59 @@ export default function UserDetailDialog({ user, onOpenChange, onModerate }: Pro
   const [details, setDetails] = useState<ClientDetails | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const userId = user?.id;
 
   useEffect(() => {
+    if (!userId) {
+      setDetails(null);
+      setError(null);
+      return;
+    }
+
+    let active = true;
     setDetails(null);
     setError(null);
-    if (!user) return;
-    setLoading(true);
-    (async () => {
-      const { data, error: rpcError } = await (supabase as any)
-        .rpc("admin_get_client_details", { _user_id: user.id });
-      setLoading(false);
-      if (rpcError) {
-        setError(rpcError.message);
-        return;
+
+    const loadDetails = async () => {
+      setLoading(true);
+      try {
+        const { data, error: rpcError } = await (supabase as any)
+          .rpc("admin_get_client_details", { _user_id: userId });
+        if (!active) return;
+        if (rpcError) {
+          setError(rpcError.message);
+          return;
+        }
+        setDetails(typeof data === "string" ? JSON.parse(data) : data);
+      } catch (loadError) {
+        if (active) {
+          setError(loadError instanceof Error ? loadError.message : "Could not load client details.");
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-      setDetails(typeof data === "string" ? JSON.parse(data) : data);
-    })();
-  }, [user]);
+    };
+
+    const refresh = () => { void loadDetails(); };
+    void loadDetails();
+    const channel = supabase
+      .channel(`admin-client-detail-${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: `id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "wallet_balances", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "kyc_documents", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "deposits", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "withdrawals", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "swaps", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "internal_transfers", filter: `sender_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "internal_transfers", filter: `recipient_id=eq.${userId}` }, refresh)
+      .subscribe();
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [userId]);
 
   if (!user) return null;
 
@@ -119,6 +155,9 @@ export default function UserDetailDialog({ user, onOpenChange, onModerate }: Pro
               <Row label="Last sign-in" value={fmtDate(c.last_sign_in_at)} />
               <Row label="Last IP" value={<span className="font-mono text-xs">{p.ip_address || "—"}</span>} icon={<MapPin className="w-4 h-4" />} />
               <Row label="Premium expires" value={fmtDate(p.premium_expires)} />
+              <Row label="KYC status" value={<Badge className={statusTone(p.kyc_status)}>{(p.kyc_status || "not_submitted").replace(/_/g, " ")}</Badge>} />
+              <Row label="Account status note" value={p.status_note || "—"} />
+              <Row label="Status last changed" value={fmtDate(p.status_changed_at)} />
             </div>
 
             <Separator className="my-4" />
@@ -207,7 +246,7 @@ export default function UserDetailDialog({ user, onOpenChange, onModerate }: Pro
                   amount: `${Number(s.from_amount).toFixed(4)} → ${Number(s.to_amount).toFixed(4)}`, date: fmtDate(s.created_at),
                 })),
                 ...(details.transfers || []).map((tr: any) => ({
-                  key: `t-${tr.id}`, title: `Transfer ${tr.direction}`, sub: `To ${tr.recipient_bloom_id || "—"}`,
+                  key: `t-${tr.id}`, title: `Transfer ${tr.direction}`, sub: `Counterparty ${tr.counterparty_bloom_id || "—"}`,
                   amount: `${tr.direction === "sent" ? "-" : "+"}${fmtUsd(tr.amount)}`, status: tr.status, date: fmtDate(tr.created_at),
                 })),
                 ...(details.transactions || []).map((tx: any) => ({

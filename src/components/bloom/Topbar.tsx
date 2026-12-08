@@ -5,12 +5,12 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { initials } from "@/lib/format";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import NotificationsBell from "./NotificationsBell";
 import MobileNav from "./MobileNav";
+import Logo from "@/components/bloom/Logo";
 
 export default function Topbar({
   fullName,
@@ -66,9 +66,9 @@ export default function Topbar({
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-gradient-hero text-primary-foreground font-bold text-sm shadow-soft hover:shadow-elevated transition-shadow press">
-              {initials(fullName || "U")}
-            </button>
+            <Button variant="ghost" size="icon" aria-label="Account menu" className="h-10 w-10 shrink-0 rounded-xl p-0 press">
+              <Logo size={36} showWordmark={false} />
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>{fullName || "Account"}</DropdownMenuLabel>

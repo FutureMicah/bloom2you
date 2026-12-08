@@ -7,13 +7,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Crown, Edit, Search, Mail, Loader2, UserCog, ShieldCheck } from "lucide-react";
+import { Crown, Edit, Search, Mail, Loader2, UserCog, ShieldCheck, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 import { logBalanceChange, logPremiumStatusChange } from "@/lib/auditLogger";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useAdminPrivileges } from "@/hooks/useAdminPrivileges";
 import UserModerationDialog from "@/components/admin/UserModerationDialog";
+import UserDetailDialog from "@/components/admin/UserDetailDialog";
 
 interface Profile {
   id: string;
@@ -43,6 +44,7 @@ const AdminUsers = () => {
   const [fullEditForm, setFullEditForm] = useState<any>({});
   const [fullBusy, setFullBusy] = useState(false);
   const [moderationUser, setModerationUser] = useState<Profile | null>(null);
+  const [detailUser, setDetailUser] = useState<Profile | null>(null);
   const { privileges } = useAdminPrivileges();
   const { toast } = useToast();
 
@@ -242,7 +244,8 @@ const AdminUsers = () => {
 
   const filteredUsers = users.filter(user =>
     user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.referral_code?.toLowerCase().includes(searchTerm.toLowerCase())
+    user.referral_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.bloom_id?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -275,6 +278,7 @@ const AdminUsers = () => {
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>KYC</TableHead>
                   <TableHead>Balance</TableHead>
                   <TableHead>Premium</TableHead>
                   <TableHead>Referral Code</TableHead>
@@ -300,6 +304,11 @@ const AdminUsers = () => {
                         {(user.account_status || "active").replace("_", " ")}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="capitalize">
+                        {(user.kyc_status || "not_submitted").replace(/_/g, " ")}
+                      </Badge>
+                    </TableCell>
                     <TableCell>${Number(user.balance || 0).toFixed(2)}</TableCell>
                     <TableCell>
                       {user.is_premium && <Crown className="w-4 h-4 text-yellow-500" />}
@@ -308,6 +317,15 @@ const AdminUsers = () => {
                     <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`View details for ${user.full_name || "client"}`}
+                          title="View client details"
+                          onClick={() => setDetailUser(user)}
+                        >
+                          <Eye className="w-3 h-3" />
+                        </Button>
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button
@@ -420,6 +438,12 @@ const AdminUsers = () => {
           </Button>
         </DialogContent>
       </Dialog>
+
+      <UserDetailDialog
+        user={detailUser}
+        onOpenChange={(open) => !open && setDetailUser(null)}
+        onModerate={(client) => setModerationUser(client)}
+      />
 
       <UserModerationDialog
         user={moderationUser}
